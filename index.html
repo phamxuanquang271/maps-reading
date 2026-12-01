@@ -122,6 +122,10 @@ ruby.w rt{font-family:var(--ui);font-size:.5em;color:#4b5a6a;line-height:1.1}
 #lookPop .card{max-width:820px}
 #wordPop{z-index:41}
 .ffw{color:#c0392b;font-weight:700}.wc .ffw{color:#ff9d8a}
+.cul{font-family:var(--ui);font-size:14.5px;line-height:1.5;background:#f6eedb;border-left:3px solid #c9962f;border-radius:4px;padding:6px 10px;margin:6px 0;color:#4c4636}.cul b{color:#8a6618}
+.wc .cul{background:rgba(255,209,102,.1);color:#e8dcc0;border-left-color:#ffd166}.wc .cul b{color:#ffd166}
+.fc-face.back .cul{font-size:13.5px;max-width:30em;text-align:left;margin:8px auto 0}
+.gl .cul{display:block;font-size:12.5px;color:#7a6a3a;margin:2px 0 0;padding:0;background:none;border:0}
 .card .en{font-family:var(--ui);font-size:15px;color:#3b4a5a;margin:4px 0 2px}
 .wc p.en{font-family:var(--ui);font-size:16px;color:#c9d6de;margin-bottom:2px}
 .gl{width:100%;border-collapse:collapse;font-family:var(--ui);font-size:14px;margin-top:4px}
@@ -1173,7 +1177,7 @@ words:[
  {id:"critical",ch:1,term:"critical",pos:"adj",ipa:"/ˈkrɪtɪkl/",g:"cực kỳ quan trọng",en:"extremely important; necessary",vi:"cực kỳ quan trọng",ff:"chỉ trích",syn:"essential, vital",ex:"Clean water is {critical} for good health.",exVi:"Nước sạch là thiết yếu cho sức khỏe.",rx:/\bcritical\b/gi},
  {id:"makeafortune",ch:1,term:"make a fortune",pos:"phr",ipa:"/meɪk ə ˈfɔːtʃuːn/",g:"kiếm bộn tiền",en:"to earn a very large amount of money",vi:"kiếm bộn tiền",syn:"get rich",ex:"He {made a fortune} by selling phone cases online.",exVi:"Anh ấy kiếm bộn tiền nhờ bán ốp điện thoại trên mạng.",rx:/\bmade a fortune\b/gi},
  {id:"combinedwith",ch:1,term:"combined with",pos:"phr",ipa:"/kəmˈbaɪnd wɪð/",g:"kết hợp với",en:"put together with something else",vi:"kết hợp với",syn:"together with",ex:"Fresh air {combined with} good food helped her get well quickly.",exVi:"Không khí trong lành kết hợp với đồ ăn ngon giúp cô ấy mau khỏe.",rx:/\bcombined with\b/gi},
- {id:"timetable",ch:1,term:"timetable",pos:"n",ipa:"/ˈtaɪmteɪbl/",g:"lịch chạy tàu",en:"a list of times when trains or buses leave and arrive",vi:"lịch chạy tàu",syn:"schedule",ex:"Check the bus {timetable} before you leave home.",exVi:"Hãy xem lịch chạy xe buýt trước khi ra khỏi nhà.",rx:/\btimetable\b/gi},
+ {id:"timetable",cul:"Ở Mỹ thế kỷ 19, mỗi hãng đường sắt có lịch chạy riêng (thậm chí theo giờ địa phương riêng của từng thành phố), nên sách bản đồ kèm lịch tàu rất cần cho người đi xa.",ch:1,term:"timetable",pos:"n",ipa:"/ˈtaɪmteɪbl/",g:"lịch chạy tàu",en:"a list of times when trains or buses leave and arrive",vi:"lịch chạy tàu",syn:"schedule",ex:"Check the bus {timetable} before you leave home.",exVi:"Hãy xem lịch chạy xe buýt trước khi ra khỏi nhà.",rx:/\btimetable\b/gi},
  {id:"scenery",ch:1,term:"scenery",pos:"n",ipa:"/ˈsiːnəri/",g:"phong cảnh",en:"the natural things you see around you, e.g. hills, rivers",vi:"phong cảnh",syn:"landscape",ex:"We stopped the car to enjoy the mountain {scenery}.",exVi:"Chúng tôi dừng xe để ngắm phong cảnh núi non.",rx:/\bscenery\b/gi},
  {id:"booklet",ch:1,term:"booklet",pos:"n",ipa:"/ˈbʊklət/",g:"cuốn sách nhỏ",en:"a small, thin book",vi:"cuốn sách nhỏ",syn:"leaflet, brochure",ex:"Each visitor got a free {booklet} about the history of the castle.",exVi:"Mỗi du khách được tặng một cuốn sách nhỏ về lịch sử lâu đài.",rx:/\bbooklet\b/gi},
  {id:"appearinprint",ch:2,term:"appear in print",pos:"phr",ipa:"/əˈpɪər ɪn prɪnt/",g:"được in, được xuất bản",en:"to be printed and sold to the public",vi:"được in, được xuất bản",syn:"be published",ex:"Her first poem {appeared in print} when she was only sixteen.",exVi:"Bài thơ đầu tay của cô được in khi cô mới mười sáu tuổi.",rx:/\bappeared in print\b/gi},
@@ -1201,9 +1205,9 @@ words:[
  {id:"inadvance",ch:4,term:"in advance",pos:"phr",ipa:"/ɪn ədˈvɑːns/",g:"đặt trước",en:"before the time something happens",vi:"đặt trước",syn:"beforehand",ex:"Book your train tickets {in advance} during Tết.",exVi:"Hãy đặt vé tàu trước vào dịp Tết.",rx:/\bin advance\b/gi},
  {id:"assembledindividually",ch:4,term:"assembled individually",pos:"phr",ipa:"/əˈsembl/",g:"ghép riêng cho từng người",en:"put together separately for each person",vi:"ghép riêng cho từng người",syn:"put together",ex:"Each sandwich is {assembled individually} for the customer.",exVi:"Mỗi chiếc bánh mì được làm riêng cho từng khách.",rx:/\bassembled individually\b/gi},
  {id:"profit",ch:5,term:"profit",pos:"n",ipa:"/ˈprɒfɪt/",g:"lợi nhuận",en:"money a business earns after paying costs",vi:"lợi nhuận",syn:"earnings",ex:"The small shop made a good {profit} last year.",exVi:"Cửa hàng nhỏ đã có lợi nhuận tốt năm ngoái.",rx:/\bprofit\b/gi},
- {id:"servicestation",ch:5,term:"service station",pos:"n",ipa:"/ˈsɜːvɪs ˌsteɪʃn/",g:"trạm xăng",en:"a place where you buy petrol for a car",vi:"trạm xăng",syn:"petrol station, gas station",ex:"We stopped at a {service station} to fill up the car.",exVi:"Chúng tôi dừng ở trạm xăng để đổ đầy bình.",rx:/\bservice stations?\b/gi},
+ {id:"servicestation",cul:"Ở Mỹ những năm 1920–30, các hãng xăng phát bản đồ đường bộ miễn phí tại trạm xăng để khuyến khích người ta lái xe đi xa và mua nhiều xăng hơn.",ch:5,term:"service station",pos:"n",ipa:"/ˈsɜːvɪs ˌsteɪʃn/",g:"trạm xăng",en:"a place where you buy petrol for a car",vi:"trạm xăng",syn:"petrol station, gas station",ex:"We stopped at a {service station} to fill up the car.",exVi:"Chúng tôi dừng ở trạm xăng để đổ đầy bình.",rx:/\bservice stations?\b/gi},
  {id:"distribute",ch:5,term:"distribute",pos:"v",ipa:"/dɪˈstrɪbjuːt/",g:"phân phát",en:"to give things to many people",vi:"phân phát",syn:"hand out",ex:"Volunteers {distributed} food to the families.",exVi:"Tình nguyện viên phân phát thức ăn cho các gia đình.",rx:/\bdistribut(?:e|ed|es)\b/gi},
- {id:"partofthefabricof",ch:5,term:"part of the fabric of",pos:"phr",ipa:"/ˈfæbrɪk/",g:"một phần không thể thiếu của",en:"a basic, normal part of something",vi:"một phần không thể thiếu của",ff:"vải",syn:"structure, essence",ex:"Street food is {part of the fabric of} life in Hà Nội.",exVi:"Đồ ăn đường phố là một phần không thể thiếu của cuộc sống Hà Nội.",rx:/\bpart of the fabric of\b/gi},
+ {id:"partofthefabricof",cul:"“Fabric” là tấm vải: thứ gì là “part of the fabric of” đời sống thì giống sợi chỉ đã dệt vào tấm vải, gắn chặt, không tách ra được.",ch:5,term:"part of the fabric of",pos:"phr",ipa:"/ˈfæbrɪk/",g:"một phần không thể thiếu của",en:"a basic, normal part of something",vi:"một phần không thể thiếu của",ff:"vải",syn:"structure, essence",ex:"Street food is {part of the fabric of} life in Hà Nội.",exVi:"Đồ ăn đường phố là một phần không thể thiếu của cuộc sống Hà Nội.",rx:/\bpart of the fabric of\b/gi},
  {id:"subsequent",ch:5,term:"subsequent",pos:"adj",ipa:"/ˈsʌbsɪkwənt/",g:"xảy ra sau đó",en:"happening after something else",vi:"xảy ra sau đó",syn:"following, later",ex:"The storm and the {subsequent} floods destroyed the bridge.",exVi:"Cơn bão và những trận lũ sau đó đã phá hủy cây cầu.",rx:/\bsubsequent\b/gi},
  {id:"consumption",ch:5,term:"consumption",pos:"n",ipa:"/kənˈsʌmpʃn/",g:"sự tiêu thụ",en:"the amount of something people use",vi:"sự tiêu thụ",syn:"use",ex:"Electricity {consumption} rises in summer.",exVi:"Lượng điện tiêu thụ tăng vào mùa hè.",rx:/\bconsumption\b/gi},
  {id:"savings",ch:5,term:"savings",pos:"n",ipa:"/ˈseɪvɪŋz/",g:"khoản tiết kiệm",en:"money you do not spend",vi:"khoản tiết kiệm",syn:"money saved",ex:"She used her {savings} to pay for the trip.",exVi:"Cô ấy dùng tiền tiết kiệm để trả cho chuyến đi.",rx:/\bsavings\b/gi},
@@ -1214,7 +1218,7 @@ words:[
  {id:"intermsof",ch:7,term:"in terms of",pos:"phr",ipa:"/ɪn ˈtɜːmz əv/",g:"xét về mặt",en:"when you think about one particular thing",vi:"xét về mặt",syn:"regarding",ex:"{In terms of} price, this phone is the best choice.",exVi:"Xét về giá, chiếc điện thoại này là lựa chọn tốt nhất.",rx:/\bin terms of\b/gi},
  {id:"confusing",ch:7,term:"confusing",pos:"adj",ipa:"/kənˈfjuːzɪŋ/",g:"khó hiểu, gây rối",en:"difficult to understand",vi:"khó hiểu, gây rối",syn:"unclear, puzzling",ex:"The instructions were so {confusing} that nobody could build the desk.",exVi:"Hướng dẫn rối đến mức không ai lắp được cái bàn.",rx:/\bconfusing\b/gi},
  {id:"crowdedtogether",ch:7,term:"crowded together",pos:"phr",ipa:"/ˈkraʊdɪd təˈɡeðə/",g:"chen chúc nhau",en:"very close to each other with little space",vi:"chen chúc nhau",syn:"packed closely",ex:"The tiny houses were {crowded together} along the river.",exVi:"Những ngôi nhà nhỏ chen chúc nhau dọc bờ sông.",rx:/\bcrowded together\b/gi},
- {id:"electricalcircuit",ch:7,term:"electrical circuit",pos:"n",ipa:"/ɪˈlektrɪkl ˈsɜːkɪt/",g:"mạch điện",en:"the path that electricity travels around",vi:"mạch điện",syn:"wiring",ex:"The students built a simple {electrical circuit} with a battery and a bulb.",exVi:"Học sinh lắp một mạch điện đơn giản với pin và bóng đèn.",rx:/\belectrical circuit\b/gi},
+ {id:"electricalcircuit",cul:"Harry Beck là thợ vẽ sơ đồ kỹ thuật; ông vẽ bản đồ tàu điện ngầm London như sơ đồ mạch điện: đường thẳng, góc 45°, bỏ qua khoảng cách thật. Ngày nay hầu hết bản đồ metro trên thế giới đều vẽ theo kiểu này.",ch:7,term:"electrical circuit",pos:"n",ipa:"/ɪˈlektrɪkl ˈsɜːkɪt/",g:"mạch điện",en:"the path that electricity travels around",vi:"mạch điện",syn:"wiring",ex:"The students built a simple {electrical circuit} with a battery and a bulb.",exVi:"Học sinh lắp một mạch điện đơn giản với pin và bóng đèn.",rx:/\belectrical circuit\b/gi},
  {id:"feature",ch:7,term:"feature",pos:"n",ipa:"/ˈfiːtʃə/",g:"đặc điểm địa lý",en:"a thing you can see on a map, e.g. a river",vi:"đặc điểm địa lý",ff:"tính năng",syn:"landmark",ex:"The lake is the most famous {feature} of the park.",exVi:"Hồ nước là điểm nổi bật nhất của công viên.",rx:/\bfeature\b/gi},
  {id:"relatively",ch:7,term:"relatively",pos:"adv",ipa:"/ˈrelətɪvli/",g:"tương đối",en:"quite, when compared with others",vi:"tương đối",ff:"liên quan",syn:"fairly, quite",ex:"The test was {relatively} easy.",exVi:"Bài kiểm tra tương đối dễ.",rx:/\brelatively\b/gi},
  {id:"initiallyrejected",ch:7,term:"initially rejected",pos:"phr",ipa:"/ɪˈnɪʃəli rɪˈdʒektɪd/",g:"ban đầu bị từ chối",en:"said ‘no’ to at first",vi:"ban đầu bị từ chối",syn:"at first turned down",ex:"Her book was {initially rejected} by ten publishers.",exVi:"Cuốn sách của cô ban đầu bị mười nhà xuất bản từ chối.",rx:/\binitially rejected\b/gi},
@@ -1267,6 +1271,9 @@ answers:{
  13:{a:"NOT GIVEN",ev:"Phyllis Pearsall was a painter who, in 1935, became lost on the way to a party in London",why:"Passage nói Pearsall là họa sĩ và đã làm cuốn A–Z. Không có thông tin bà là người phụ nữ đầu tiên xuất bản bản đồ."}
 }
 };
+
+/* ---- chú thích tên riêng (fn) bổ sung ---- */
+(function(R,A){for(const k in A){const c=R.chapters[+k];const have=new Set((c.fn||[]).map(f=>f[0]));c.fn=(c.fn||[]).concat(A[k].filter(f=>!have.has(f[0])))}})(window.READING,{"1": [["American Civil War (1861–1865)", "the war between the northern and southern states of the USA", "Nội chiến Mỹ giữa các bang miền Bắc và miền Nam."], ["Rand McNally", "an American map publisher, still famous today", "Nhà xuất bản bản đồ nổi tiếng của Mỹ, đến nay vẫn còn hoạt động."]], "2": [["Cycler’s Guide and Road Book of California", "an early guidebook for cyclists", "Một trong những sách hướng dẫn đi xe đạp đầu tiên, cho bang California (Mỹ)."]], "3": [["André Michelin", "co-founder of the French tyre company Michelin", "Đồng sáng lập hãng lốp xe Michelin (Pháp). Cuốn hướng dẫn của ông về sau thành “Michelin Guide”, nổi tiếng thế giới với việc xếp hạng sao cho nhà hàng."]], "4": [["American Automobile Association (AAA)", "an American club for car drivers", "Hiệp hội Ô tô Mỹ, tổ chức hỗ trợ người lái xe (cứu hộ, bản đồ, bảo hiểm)."]], "6": [["World War I (1914–1918)", "the First World War", "Chiến tranh thế giới thứ nhất; máy bay được dùng nhiều nên kỹ thuật làm bản đồ hàng không phát triển mạnh."]], "7": [["London Underground", "London’s underground railway, often called “the Tube”", "Hệ thống tàu điện ngầm London, lâu đời nhất thế giới (1863), người Anh gọi thân mật là “the Tube”."], ["Harry Beck", "the man who drew the famous London Tube map", "Người vẽ sơ đồ tàu điện ngầm London kiểu “mạch điện” năm 1931."]], "8": [["Phyllis Pearsall", "a painter who made the A–Z map of London", "Hoạ sĩ người Anh; tương truyền bà đã tự đi bộ khắp các con phố London để lập bản đồ."], ["A–Z", "a street atlas (British people say “A to Zed”)", "Tập bản đồ đường phố có bảng tra tên phố theo vần A–Z; người London gọi mọi cuốn bản đồ phố là “an A–Z”."]]});
 
 </script>
 <script>
@@ -1328,11 +1335,12 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
 const sayOf=w=>w.say||w.term;
+const culHTML=w=>w.cul?`<div class="cul"><b>🌍 Văn hoá:</b> ${esc(w.cul)}</div>`:'';
 const ffHTML=w=>w.ff?` <span class="ffw">(KHÔNG phải ‘${esc(w.ff)}’)</span>`:'';
 const exHTML=(w,cls)=>w.ex?`<div class="${cls}">${esc(w.ex.replace(/[{}]/g,''))}<small>${esc(w.exVi||'')}</small></div>`:'';
 function showWord(id){
   const w=WID[id];if(!w)return;sfx('click');
-  $('#wordCard').innerHTML=`<button class="close" data-close="wordPop" aria-label="Đóng">×</button><div class="k">CHI TIẾT TỪ VỰNG</div><h3>${esc(w.term)} <button class="ibtn" style="background:var(--night);font-size:13px" data-say="${esc(sayOf(w))}">Nghe</button></h3><div class="pos">${esc(w.pos||'')}${w.ipa?' · '+esc(w.ipa):''}</div>${w.en?`<div class="en">${esc(w.en)}</div>`:''}<div class="vi">${esc(w.vi)}${ffHTML(w)}</div>${w.syn?`<div style="color:var(--muted);font-size:14px">Gần nghĩa: ${esc(w.syn)}</div>`:''}${exHTML(w,'ex')}`;
+  $('#wordCard').innerHTML=`<button class="close" data-close="wordPop" aria-label="Đóng">×</button><div class="k">CHI TIẾT TỪ VỰNG</div><h3>${esc(w.term)} <button class="ibtn" style="background:var(--night);font-size:13px" data-say="${esc(sayOf(w))}">Nghe</button></h3><div class="pos">${esc(w.pos||'')}${w.ipa?' · '+esc(w.ipa):''}</div>${w.en?`<div class="en">${esc(w.en)}</div>`:''}<div class="vi">${esc(w.vi)}${ffHTML(w)}</div>${culHTML(w)}${w.syn?`<div style="color:var(--muted);font-size:14px">Gần nghĩa: ${esc(w.syn)}</div>`:''}${exHTML(w,'ex')}`;
   $('#wordPop').classList.add('on');
 }
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s)say(s.dataset.say)});
@@ -1418,6 +1426,7 @@ function trHTML(r){const sc=Math.max(0,Math.min(10,+r.score||0)),col=sc>=8?'#2f7
   return `<div class="tsc"><b style="color:${col}">${sc}/10</b><div class="bar"><i style="width:${sc*10}%;background:${col}"></i></div><span class="vd" style="color:${col}">${esc(r.verdict||'')}</span></div>
    ${r.good?`<div class="good">✓ ${esc(r.good)}</div>`:''}
    ${(r.issues||[]).length?`<ul>${r.issues.map(x=>`<li>${x.yours?`<span class="bad">${esc(x.yours)}</span> → `:''}${x.fix?`<span class="fix">${esc(x.fix)}</span>`:''}${x.why?` <span style="color:var(--muted)">(${esc(x.why)})</span>`:''}</li>`).join('')}</ul>`:''}
+   ${r.tip?`<div style="color:var(--muted);margin:6px 0">💡 ${esc(r.tip)}</div>`:''}
    ${r.offline?'<div class="wait">Chưa chấm được. Thử lại khi có mạng.</div>':''}
    ${r.better?`<div class="best"><b>BẢN DỊCH GỢI Ý</b>${esc(r.better)}</div>`:''}`}
 function trWire(){const t=$('#trIn');if(!t)return;const id=trId();
@@ -1431,14 +1440,24 @@ async function trCheck(){
   let r;
   try{
     const k=aiKey();if(!k)throw new Error('no key');
-    const sys=`Bạn là giáo viên IELTS người Việt, chấm bản dịch Anh → Việt của học sinh (trình độ B1–B2).
-Câu gốc nằm trong bài đọc "${D.title}". Câu trước đó (ngữ cảnh): "${c.s[R.s-1]||''}".
-Từ vựng của chương (nghĩa dùng trong bài): ${gl}.
-Chấm theo: đúng ý (quan trọng nhất), không bỏ sót ý, hiểu đúng từ khoá và cấu trúc, tiếng Việt tự nhiên. Không trừ điểm vì khác cách diễn đạt nếu vẫn đúng ý.
-Chỉ trả JSON: {"score":0-10,"verdict":"Rất tốt|Tốt|Khá|Cần sửa|Sai ý","good":"1 câu ngắn khen điểm làm tốt","issues":[{"yours":"cụm học sinh dịch chưa đúng (trích nguyên)","fix":"cách dịch đúng","why":"lý do ngắn"}],"better":"một bản dịch tiếng Việt tự nhiên, sát nghĩa"}. Tối đa 4 issues; nếu không có lỗi để mảng rỗng.`;
+    // Ngữ cảnh: cả đoạn đang đọc (câu cần dịch đánh dấu [[ ]]), câu cuối đoạn trước và câu đầu đoạn sau
+    const para=c.s.map((x,i)=>i===R.s?`[[${x}]]`:x).join(' ');
+    const prevP=R.ch>0?CH[R.ch-1].s[CH[R.ch-1].s.length-1]:'',nextP=R.ch<CH.length-1?CH[R.ch+1].s[0]:'';
+    const sys=`Bạn là giáo viên IELTS người Việt giàu kinh nghiệm dịch thuật, chấm bản dịch Anh → Việt của học sinh (B1–B2).
+Bài đọc: "${D.title}".
+${prevP?`Câu cuối đoạn trước: "${prevP}"\n`:''}ĐOẠN ĐANG ĐỌC (câu cần dịch nằm trong [[ ]]): ${para}
+${nextP?`Câu đầu đoạn sau: "${nextP}"\n`:''}Từ vựng của đoạn (nghĩa dùng trong bài): ${gl}.
+
+Nguyên tắc chấm:
+1. Đọc cả đoạn trước khi chấm. Một câu tiếng Anh thường mang hàm ý từ câu trước/sau (đối lập, nhượng bộ, nhấn mạnh, mỉa mai…). Học sinh được phép, và nên được khen, khi thể hiện hàm ý đó bằng từ nối hay từ nhấn tự nhiên trong tiếng Việt (ví dụ "vậy mà", "thế nhưng", "rốt cuộc", "rất", "thật"), miễn là đúng với ngữ cảnh.
+2. Dịch thoát ý, đổi cấu trúc, thêm/bớt hư từ để câu tiếng Việt tự nhiên là ĐÚNG, không phải lỗi. Chỉ coi là lỗi khi: sai nghĩa, bỏ sót ý, thêm ý mới mà bài không có, hiểu sai từ khoá/cấu trúc, sai sắc thái rõ rệt (ví dụ mỉa mai thành nghiêm túc), hoặc tiếng Việt khó hiểu.
+3. Thang điểm: 10 = đúng ý, tự nhiên, bắt được hàm ý ngữ cảnh; 8–9 = đúng ý, chỉ có chỗ diễn đạt có thể mượt hơn; 6–7 = đúng ý chính nhưng có một lỗi nhỏ về nghĩa/từ; 4–5 = sai hoặc thiếu một ý quan trọng; 0–3 = sai ý chính.
+4. "issues" CHỈ ghi lỗi thật theo mục 2, không ghi sở thích diễn đạt. Nếu muốn gợi ý một cách nói khác mà bản của học sinh vẫn đúng, ghi vào "tip", không trừ điểm.
+5. "better" là bản dịch hay nhất theo ngữ cảnh đoạn; nếu bản của học sinh đã rất tốt thì có thể giữ nguyên hoặc chỉ chỉnh rất nhẹ.
+Chỉ trả JSON: {"score":0-10,"verdict":"Rất tốt|Tốt|Khá|Cần sửa|Sai ý","good":"1 câu ngắn khen điểm làm tốt (nêu rõ nếu học sinh bắt được hàm ý ngữ cảnh)","issues":[{"yours":"cụm học sinh dịch chưa đúng (trích nguyên)","fix":"cách dịch đúng","why":"lý do ngắn"}],"tip":"gợi ý diễn đạt khác (tuỳ chọn, để trống nếu không cần)","better":"bản dịch tiếng Việt tự nhiên, sát nghĩa theo ngữ cảnh"}. Tối đa 4 issues; nếu không có lỗi để mảng rỗng.`;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
     const res=await fetch(AI.url+'chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},
-      body:JSON.stringify({model:AI.model,temperature:.2,max_completion_tokens:1200,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:`Câu gốc: ${en}\nBản dịch của học sinh: ${vi}`}]})});
+      body:JSON.stringify({model:AI.model,temperature:.2,max_completion_tokens:2000,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:`Câu cần dịch: ${en}\nBản dịch của học sinh: ${vi}`}]})});
     clearTimeout(tm);if(!res.ok)throw new Error('http '+res.status);
     const j=await res.json();r=JSON.parse(j.choices[0].message.content);
   }catch(e){r={offline:true}}
@@ -1464,7 +1483,7 @@ function lecture(){
   $('#vtitle').textContent=title;$('#vtag').textContent='Mở đầu';
   if(g>=CH.length){ $('#screen').innerHTML=`<h4>${esc(title)}: ${REVIEW_N()} câu hỏi lấy từ ${W.length} từ của bài.</h4><p style="font-size:18px">Mỗi câu cho nghĩa tiếng Việt. Chọn từ tiếng Anh đúng.</p>`;
     $('#vbtns').innerHTML=`<button class="btn" id="vFlash">🃏 Flashcard cả bài (${W.length} thẻ)</button><button class="btn gilt" id="goQuiz">Bắt đầu ôn tập →</button>`;$('#goQuiz').onclick=()=>startQuiz();$('#vFlash').onclick=()=>openFlash(W,'Cả bài');return }
-  $('#screen').innerHTML=`<h4>${esc(title)}: ${ws.length} từ trong chương, theo thứ tự xuất hiện. Học từng từ, cuối nhóm làm bài tập ôn.</h4>`+ws.map((w,i)=>`<div class="wc"><div class="n">${i+1}</div><div><div class="t">${esc(w.term)} <button class="say1" data-say="${esc(sayOf(w))}" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.term)}">🔊</button> <i>(${esc(w.pos||'')})${w.ipa?' '+esc(w.ipa):''}</i></div>${w.en?`<p class="en">${esc(w.en)}</p>`:''}<p>${esc(w.vi)}${ffHTML(w)}</p>${w.syn?`<p style="color:#a9c9b7;font-size:15px">Gần nghĩa: ${esc(w.syn)}</p>`:''}${exHTML(w,'e')}</div></div>`).join('');
+  $('#screen').innerHTML=`<h4>${esc(title)}: ${ws.length} từ trong chương, theo thứ tự xuất hiện. Học từng từ, cuối nhóm làm bài tập ôn.</h4>`+ws.map((w,i)=>`<div class="wc"><div class="n">${i+1}</div><div><div class="t">${esc(w.term)} <button class="say1" data-say="${esc(sayOf(w))}" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.term)}">🔊</button> <i>(${esc(w.pos||'')})${w.ipa?' '+esc(w.ipa):''}</i></div>${w.en?`<p class="en">${esc(w.en)}</p>`:''}<p>${esc(w.vi)}${ffHTML(w)}</p>${culHTML(w)}${w.syn?`<p style="color:#a9c9b7;font-size:15px">Gần nghĩa: ${esc(w.syn)}</p>`:''}${exHTML(w,'e')}</div></div>`).join('');
   $('#vbtns').innerHTML=`<button class="btn" id="vPause">Tạm dừng</button><button class="btn" id="vAll">Hiện hết</button><button class="btn" id="vSay">Nghe từ</button><button class="btn" id="vFlash">🃏 Flashcard</button><button class="btn gilt" id="goQuiz">Làm bài tập →</button>`;
   $('#vFlash').onclick=()=>{clearInterval(V.timer);openFlash(ws,title)};
   $('#goQuiz').onclick=()=>startQuiz();
@@ -1534,6 +1553,7 @@ function drawFC(){
       <div class="bt">${esc(w.term)} <i>${esc(w.pos||'')}</i></div>
       <div class="vi">${esc(w.vi)}${w.ff?`<span class="ffw">KHÔNG phải ‘${esc(w.ff)}’</span>`:''}</div>
       ${w.en?`<div class="en">${esc(w.en)}</div>`:''}
+      ${culHTML(w)}
       ${(w.syn||w.ex)?'<div class="rule"></div>':''}
       ${w.syn?`<div class="syn"><b>Gần nghĩa:</b> ${esc(w.syn)}</div>`:''}
       ${w.ex?`<div class="ex">“${esc(w.ex.replace(/[{}]/g,''))}”<small>${esc(w.exVi||'')}</small></div>`:''}</div>
@@ -1756,11 +1776,11 @@ document.addEventListener('click',e=>{
 
 /* ============ LOOKUP ============ */
 /* Bảng tra cứu: các từ có nghĩa tiếng Anh dễ (en) theo logic reading-vocab-companion, đúng thứ tự trong bài */
-const GL=W.filter(w=>w.en).map((w,i)=>({n:i+1,t:w.term,pos:w.pos||'',en:w.en,vi:w.vi,ff:w.ff||'',ch:w.ch,wd:w}));
+const GL=W.filter(w=>w.en).map((w,i)=>({n:i+1,t:w.term,pos:w.pos||'',en:w.en,vi:w.vi,ff:w.ff||'',cul:w.cul||'',ch:w.ch,wd:w}));
 function glRows(list,groups){let last=-1;return list.map(g=>{let h='';
   if(groups&&g.ch!==last){last=g.ch;h=`<tr class="chh" id="glc${g.ch}"><td colspan="4">${esc(CH[g.ch].t)}</td></tr>`}
   const t=g.wd?`<button data-word="${g.wd.id}" title="Xem bài giảng của từ này"><b>${esc(g.t)}</b></button>`:`<b>${esc(g.t)}</b>`;
-  return h+`<tr><td class="n">${g.n}</td><td class="t">${t} <i>(${esc(g.pos)})</i></td><td class="en">${esc(g.en)}</td><td>${esc(g.vi)}${g.ff?` <span class="ff">(KHÔNG phải ‘${esc(g.ff)}’)</span>`:''}</td></tr>`}).join('')}
+  return h+`<tr><td class="n">${g.n}</td><td class="t">${t} <i>(${esc(g.pos)})</i></td><td class="en">${esc(g.en)}</td><td>${esc(g.vi)}${g.ff?` <span class="ff">(KHÔNG phải ‘${esc(g.ff)}’)</span>`:''}${g.cul?`<span class="cul">🌍 ${esc(g.cul)}</span>`:''}</td></tr>`}).join('')}
 const glTable=(rows)=>`<table class="gl"><thead><tr><th>#</th><th>Từ / cụm từ</th><th class="en">Nghĩa tiếng Anh dễ</th><th>Nghĩa tiếng Việt</th></tr></thead><tbody>${rows}</tbody></table>`;
 function look(){
   const q=$('#lookIn').value.trim().toLowerCase();
