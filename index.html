@@ -1415,7 +1415,8 @@ document.addEventListener('click',e=>{
 /* ============ LUYỆN DỊCH (dịch câu đang đọc sang tiếng Việt, AI chấm qua Groq) ============ */
 const TRKEY='tr:'+(D.title||'');
 const TRS=(()=>{try{return JSON.parse(localStorage.getItem(TRKEY))||{}}catch(e){return {}}})();
-const trSave=()=>{try{localStorage.setItem(TRKEY,JSON.stringify(TRS))}catch(e){}};
+const crDirty=()=>{try{if(window.__cr)window.__cr.dirty();else if(window.parent!==window)parent.postMessage({crDirty:1},'*')}catch(_){}};
+const trSave=()=>{try{localStorage.setItem(TRKEY,JSON.stringify(TRS))}catch(e){}crDirty()};
 const TRD={};// bản nháp đang gõ
 const trId=()=>R.ch+'-'+R.s;
 function trBox(c){const id=trId(),r=TRS[id]||{},done=c.s.filter((_,i)=>TRS[R.ch+'-'+i]&&TRS[R.ch+'-'+i].score!=null).length;
@@ -1536,7 +1537,7 @@ const AI={model:'openai/gpt-oss-120b',stt:'whisper-large-v3-turbo',url:'https://
 const aiKey=()=>{try{return window.__AIK?atob(window.__AIK).split('').reverse().join(''):''}catch(e){return ''}};
 const FCKEY='fc:'+(D.title||'');
 const FCS=(()=>{try{return JSON.parse(localStorage.getItem(FCKEY))||{}}catch(e){return {}}})();FCS.sent=FCS.sent||{};FCS.known=FCS.known||{};
-const fcSave=()=>{try{localStorage.setItem(FCKEY,JSON.stringify(FCS))}catch(e){}};
+const fcSave=()=>{try{localStorage.setItem(FCKEY,JSON.stringify(FCS))}catch(e){}crDirty()};
 const F={deck:[],i:0,ok:0,no:0,title:'',rec:null};
 function openFlash(ws,title){F.deck=ws.slice();F.i=0;F.ok=0;F.no=0;F.title=title;F.seen=new Set();$('#fc').classList.add('on');document.body.style.overflow='hidden';$('#fcTtl').textContent='FLASHCARD · '+title.toUpperCase();drawFC()}
 function closeFlash(){fcStopRec();$('#fc').classList.remove('on');document.body.style.overflow='';sayStop()}
@@ -1936,6 +1937,9 @@ async function afterLogin(me){
 function merge(raw){let r;try{r=JSON.parse(raw)}catch(e){return}
   if(r.first)set('first',{...r.first,...FIRST()});
   if(r.practice&&!Object.keys(PR().marks||{}).length)set('practice',r.practice);
+  // bản dịch và câu flashcard: lấy từ mạng nếu máy này chưa có
+  if(r.tr&&!Object.keys(TRS).length){Object.assign(TRS,r.tr);try{localStorage.setItem(TRKEY,JSON.stringify(TRS))}catch(e){}}
+  if(r.fc&&r.fc.sent&&!Object.keys(FCS.sent).length){Object.assign(FCS.sent,r.fc.sent||{});Object.assign(FCS.known,r.fc.known||{});try{localStorage.setItem(FCKEY,JSON.stringify(FCS))}catch(e){}}
 }
 function profile(){
   const me=ME(),s=stats();
@@ -1951,7 +1955,7 @@ function profile(){
   $('#crOut').onclick=async()=>{
     if(!confirm(me.mode==='google'?'Đăng xuất? Bài làm đã lưu trên mạng, lần sau đăng nhập lại sẽ có.':'Đổi người dùng sẽ XOÁ bài làm của bạn trên máy này. Tiếp tục?'))return;
     if(me.mode==='google')await syncNow();try{if(window.FB)await FB.out()}catch(e){}
-    Object.keys(localStorage).filter(k=>k.startsWith('cr:'+X+':')).forEach(k=>localStorage.removeItem(k));location.reload()};
+    Object.keys(localStorage).filter(k=>k.startsWith('cr:'+X+':')||k===TRKEY||k===FCKEY).forEach(k=>localStorage.removeItem(k));location.reload()};
 }
 
 /* ---------- Practice: lưu, khôi phục, điểm lần đầu ---------- */
@@ -1962,6 +1966,7 @@ window.__cr={
     const f=FIRST();if(!(n in f)){f[n]=ok?1:0;set('first',f)}
     const p=PR();p.ans[n]=u;p.marks[n]=ok;set('practice',p);chip();syncSoon();
   },
+  dirty(){syncSoon()},
   practiceRendered(){
     if(!ME())return;
     const r=$('#redo');if(r)r.addEventListener('click',()=>{set('practice',{ans:{},marks:{}})},true);
@@ -1993,13 +1998,13 @@ async function syncNow(){
   clearTimeout(syncT);const me=ME();
   if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
   const s=stats();
-  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:me.mode},JSON.stringify({first:FIRST(),practice:PR(),me}))}catch(e){}
+  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:me.mode},JSON.stringify({first:FIRST(),practice:PR(),me,tr:TRS,fc:{sent:FCS.sent,known:FCS.known}}))}catch(e){}
 }
 async function pullReview(){
   const me=ME();if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
   let r;try{r=await FB.review(me.uid)}catch(e){return}r=r||{};
   if(r.resetAt&&r.resetAt>(get('resetSeen')||0)){
-    ['first','practice'].forEach(k=>localStorage.removeItem(K(k)));set('resetSeen',r.resetAt);set('review',{ov:{},notes:r.notes||{}});
+    ['first','practice'].forEach(k=>localStorage.removeItem(K(k)));[TRKEY,FCKEY].forEach(k=>localStorage.removeItem(k));set('resetSeen',r.resetAt);set('review',{ov:{},notes:r.notes||{}});
     alert('Thầy/cô đã cho bạn làm lại bài từ đầu.');location.reload();return}
   const before=JSON.stringify(REV());set('review',{ov:r.ov||{},notes:r.notes||{}});
   if(before!==JSON.stringify(REV())){chip();syncSoon();decorate()}
