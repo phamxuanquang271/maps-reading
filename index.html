@@ -1146,6 +1146,8 @@ window.__SAY={"appeal": "data:audio/mpeg;base64,//s4xAAABBwDJ6CEQDEBAib0EIwESDFY
    Hình là các cảnh của maps-game.html (game:<cảnh>).
    ====================================================================== */
 window.READING={
+instant:true,
+classroom:'maps',
 title:'When maps were made for the public',
 subtitle:'Reading Passage 1 · Book 4 · Test 1',
 cover:{img:'game:title',pos:'50% 60%',eyebrow:'READING PASSAGE · MAPS 1865–1936',
@@ -1670,18 +1672,20 @@ function renderColloc(){
    short trả lời ngắn / điền 1 ô       items: [[n,'question'],...]          đáp án: ['đáp án','biến thể',...]
    notes điền ghi chú (như Davies)     notesTitle, sections:[{sec,items:[['text ',n,' text'],...]}]  (sec:'' = tóm tắt, không có tiêu đề mục)
    para  nối thông tin với đoạn A–H    letters:'ABCDEFGH', items: [[n,'statement'],...]       đáp án: 'C'
+         pairs:[[2,3]] (tuỳ chọn): hai câu cùng hỏi một ý, hai đáp án đổi chỗ vẫn đúng
    multi chọn N chữ cái (Choose TWO)   nums:[9,10], stem, opts:['...',...]                     đáp án mỗi số: 'A' (không cần đúng thứ tự)
    Chương có L:'A' sẽ hiện chữ cái đoạn trong bài đọc ở tab Practice.
 */
 const CHOICE={tfng:['TRUE','FALSE','NOT GIVEN'],ynng:['YES','NO','NOT GIVEN']};
 const DEFS={tfng:[['TRUE','if the statement agrees with the information'],['FALSE','if the statement contradicts the information'],['NOT GIVEN','if there is no information on this']],
             ynng:[['YES','if the statement agrees with the claims of the writer'],['NO','if the statement contradicts the claims of the writer'],['NOT GIVEN','if it is impossible to say what the writer thinks about this']]};
-const LET='ABCDEFGH';
+const LET='ABCDEFGHIJ';
 function groupNums(g){return g.type==='multi'?g.nums:g.type==='notes'?g.sections.flatMap(s=>s.items.flat().filter(x=>typeof x==='number')):g.items.map(i=>i[0])}
 const NUMS=QG.flatMap(groupNums);
 const TYPE=Object.fromEntries(QG.flatMap(g=>groupNums(g).map(n=>[n,g.type])));
 const isText=n=>TYPE[n]==='short'||TYPE[n]==='notes';
 const MULTI=Object.fromEntries(QG.filter(g=>g.type==='multi').flatMap(g=>g.nums.map(n=>[n,g])));
+const PAIR=Object.fromEntries(QG.filter(g=>g.type==='para'&&g.pairs).flatMap(g=>g.pairs.flatMap(pr=>pr.map(n=>[n,pr]))));
 const multiPicked=g=>$$(`input[name=qm${g.nums[0]}]:checked`).map(i=>i.value).sort();
 const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
 const P={sub:false,showPsg:false,marks:null};
@@ -1729,40 +1733,64 @@ function renderPractice(){
   $$('#pq input').forEach(i=>i.addEventListener('input',palette));
   $$('#pq input[data-max]').forEach(i=>i.addEventListener('change',()=>{const all=$$(`input[name=${i.name}]:checked`);if(all.length>+i.dataset.max){i.checked=false;palette()}}));
   restore(keep);
+  const kept=P.marks||{};P.marks={};Object.keys(kept).forEach(n=>markOne(+n,keep[n]));if(Object.keys(kept).length){palette();scoreBar()}
   if(P.sub)submitP(true);
+  if(D.instant){ // chấm từng câu ngay khi trả lời (chỉ bật cho bài có instant:true)
+  $$('#pq input[type=radio]').forEach(i=>i.addEventListener('change',()=>liveMark(+i.name.slice(1))));
+  $$('#pq input[type=checkbox]').forEach(i=>i.addEventListener('change',()=>liveMark(+i.name.slice(2))));
+  $$('#pq input[type=text]').forEach(i=>{i.addEventListener('change',()=>liveMark(+i.id.slice(1)));i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();liveMark(+i.id.slice(1))}})});
+  }
+  if(window.__cr)window.__cr.practiceRendered();
 }
 function renderPsg(){
-  $('#psgCol').innerHTML=P.showPsg?`<div class="psg" id="psg"><h3>${esc(D.title)}</h3>${passageHTML(P.sub?NUMS.flatMap(evList):null)}</div>`:'';
+  $('#psgCol').innerHTML=P.showPsg?`<div class="psg" id="psg"><h3>${esc(D.title)}</h3>${passageHTML(P.marks&&Object.keys(P.marks).length?Object.keys(P.marks).flatMap(n=>evList(+n)):null)}</div>`:'';
   $('#pwrap').classList.toggle('one',!P.showPsg);
 }
 function snapshot(){const o={};NUMS.forEach(n=>{if(MULTI[n]){const g=MULTI[n];o[n]=multiPicked(g)[g.nums.indexOf(n)]||''}else if(isText(n)){const el=$('#q'+n);o[n]=el?el.value:''}else{const r=$(`input[name=q${n}]:checked`);o[n]=r?r.value:''}});return o}
 function restore(o){NUMS.forEach(n=>{if(!o[n])return;if(MULTI[n]){const r=$(`input[name=qm${MULTI[n].nums[0]}][value="${o[n]}"]`);if(r)r.checked=true}else if(isText(n)){const el=$('#q'+n);if(el)el.value=o[n]}else{const r=$(`input[name=q${n}][value="${o[n]}"]`);if(r)r.checked=true}});palette()}
 function palette(){
   const s=snapshot();let done=0;
-  $('#qpal').innerHTML=NUMS.map(n=>{const d=!!(s[n]&&s[n].trim());if(d)done++;const m=P.marks?(P.marks[n]?'good':'bad'):(d?'done':'');return `<a href="#practice" data-n="${n}" class="${m}">${n}</a>`}).join('')+`<div class="sp"><span style="font-weight:700">${done}/${NUMS.length}</span></div>`;
+  $('#qpal').innerHTML=NUMS.map(n=>{const d=!!(s[n]&&s[n].trim());if(d)done++;const m=P.marks&&n in P.marks?(P.marks[n]?'good':'bad'):(d?'done':'');return `<a href="#practice" data-n="${n}" class="${m}">${n}</a>`}).join('')+`<div class="sp"><span style="font-weight:700">${done}/${NUMS.length}</span></div>`;
   $$('#qpal a').forEach(a=>a.onclick=e=>{e.preventDefault();const n=+a.dataset.n;const el=$('#tf'+n)||$('#q'+n);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
 }
 function isRight(n,u){
   const a=ANS[n];if(!a)return false;
   if(isText(n)){const ok=[].concat(a.a).map(norm);return ok.includes(norm(u))}
   if(MULTI[n])return !!u&&MULTI[n].nums.some(m=>ANS[m]&&ANS[m].a===u);
+  if(PAIR[n]){const pr=PAIR[n];if(!u||!pr.some(m=>ANS[m]&&ANS[m].a===u))return false;const k=pr.indexOf(n);return !pr.slice(0,k).some(m=>{const r=$(`input[name=q${m}]:checked`);return r&&r.value===u})}
   return u===a.a;
 }
-function showAns(n){const a=ANS[n];if(MULTI[n])return MULTI[n].nums.map(m=>ANS[m].a).sort().join(', ');return isText(n)?[].concat(a.a)[0]:a.a}
+function showAns(n){const a=ANS[n];if(PAIR[n])return PAIR[n].map(m=>ANS[m].a).join(' / ');if(MULTI[n])return MULTI[n].nums.map(m=>ANS[m].a).sort().join(', ');return isText(n)?[].concat(a.a)[0]:a.a}
+/* Chấm bài. Bài có instant:true thì chấm từng câu ngay khi trả lời; "Nộp bài" chấm nốt các câu còn lại */
+function markOne(n,u){
+  const a=ANS[n]||{};u=(u||'').trim();const ok=isRight(n,u);
+  const ev=evList(n);
+  const html=`<div class="res ${ok?'good':'bad'}"><b>${ok?'Đúng':'Chưa đúng'}.</b> Đáp án: <b>${esc(showAns(n)||'?')}</b>${ok||!u?'':` (bạn chọn: ${esc(u)})`}${a.why?`<br>${esc(a.why)}`:''}${ev.length?`<br><q>${esc(ev.join(' … '))}</q><button class="find" data-find="${n}">Tìm trong bài</button>`:''}</div>`;
+  if(TYPE[n]==='notes'){const inp=$('#q'+n);inp.classList.add(ok?'good':'bad');inp.disabled=true;const li=inp.closest('li');li.querySelector('.res')?.remove();li.insertAdjacentHTML('beforeend',html)}
+  else{$('#r'+n).innerHTML=html;if(isText(n)){const inp=$('#q'+n);inp.classList.add(ok?'good':'bad');inp.disabled=true}else $$(`input[name=q${n}]`).forEach(i=>i.disabled=true)}
+  if(MULTI[n])$$(`input[name=qm${MULTI[n].nums[0]}]`).forEach(i=>i.disabled=true);
+  P.marks=P.marks||{};P.marks[n]=ok;
+  if(window.__cr)window.__cr.mark(n,ok,u); // chế độ lớp học: lưu bài + điểm lần đầu
+  try{if(window.parent!==window)parent.postMessage({rdMark:{n,ok}},'*')}catch(_){} // báo điểm cho trang unit chứa bài đọc
+  return ok;
+}
+function scoreBar(){
+  const m=P.marks||{},d=Object.keys(m).length,r=Object.values(m).filter(Boolean).length;
+  $('#score').classList.toggle('on',d>0);
+  const full=d>=NUMS.length;$('#score span').textContent=full?'Kết quả':`Đúng / đã làm (tổng ${NUMS.length} câu)`;$('#scoreN').textContent=`${r} / ${full?NUMS.length:d}`;
+  if(d>=NUMS.length){P.sub=true;$('#submitP').disabled=true}
+}
+function liveMark(n){
+  if(P.marks&&n in P.marks)return;
+  const s=snapshot();
+  if(MULTI[n]){const g=MULTI[n];if(multiPicked(g).length<g.nums.length)return;g.nums.forEach(m=>{if(!(P.marks&&m in P.marks))markOne(m,s[m])})}
+  else{if(!(s[n]||'').trim())return;markOne(n,s[n])}
+  sfx(P.marks[n]?'good':'click');palette();scoreBar();renderPsg();
+}
 function submitP(silent){
-  const s=snapshot();let score=0;const marks={};
-  NUMS.forEach(n=>{
-    const a=ANS[n]||{},u=(s[n]||'').trim(),ok=isRight(n,u);
-    if(ok)score++;marks[n]=ok;
-    const ev=evList(n);
-    const html=`<div class="res ${ok?'good':'bad'}"><b>${ok?'Đúng':'Chưa đúng'}.</b> Đáp án: <b>${esc(showAns(n)||'?')}</b>${ok||!u?'':` (bạn chọn: ${esc(u)})`}${a.why?`<br>${esc(a.why)}`:''}${ev.length?`<br><q>${esc(ev.join(' … '))}</q><button class="find" data-find="${n}">Tìm trong bài</button>`:''}</div>`;
-    if(TYPE[n]==='notes'){const inp=$('#q'+n);inp.classList.add(ok?'good':'bad');inp.disabled=true;const li=inp.closest('li');li.querySelector('.res')?.remove();li.insertAdjacentHTML('beforeend',html)}
-    else{$('#r'+n).innerHTML=html;if(isText(n)){const inp=$('#q'+n);inp.classList.add(ok?'good':'bad');inp.disabled=true}else $$(`input[name=q${n}]`).forEach(i=>i.disabled=true)}
-    if(MULTI[n])$$(`input[name=qm${MULTI[n].nums[0]}]`).forEach(i=>i.disabled=true);
-  });
-  P.sub=true;P.marks=marks;
-  $('#score').classList.add('on');$('#scoreN').textContent=score+' / '+NUMS.length;
-  $('#submitP').disabled=true;
+  const s=snapshot();
+  NUMS.forEach(n=>{if(!(P.marks&&n in P.marks))markOne(n,s[n])});
+  P.sub=true;scoreBar();
   palette();renderPsg();
   if(silent!==true){sfx('win');window.scrollTo({top:0,behavior:'smooth'})}
 }
@@ -1829,6 +1857,203 @@ document.addEventListener('pointerdown',()=>auInit());
 /* Mở file không kèm #tab thì chạy game trước; có #read, #practice... thì vào thẳng tab đó */
 {const h=location.hash.slice(1);go(VIEWS.includes(h)?h:'cover');
  if(HAS_GAME&&!VIEWS.includes(h)){history.replaceState(null,'',location.pathname+location.search);playGame()}}
+</script>
+<script>window.__CR={"pfx": "maps"};window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};</script>
+<script>/* ======================================================================
+   CHẾ ĐỘ LỚP HỌC cho trang bài đọc (bật khi dữ liệu có classroom:'<tiền tố>').
+   Bắt buộc ghi tên · lưu Practice + điểm lần đầu · đồng bộ Firebase · bảng xếp hạng
+   · nhận chấm lại / nhận xét / lệnh làm lại từ giáo viên.
+   Dùng các biến của engine: D, P, NUMS, ANS, markOne, snapshot, restore, palette, scoreBar, renderPractice, esc, $, $$.
+   ====================================================================== */
+(function(){
+if(!window.__CR||window.parent!==window)return;   // nhúng trong trang unit thì trang unit lo phần tài khoản
+const X=window.__CR.pfx,K=k=>'cr:'+X+':'+k,FBON=!!window.__FB;
+const get=k=>{try{return JSON.parse(localStorage.getItem(K(k)))}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
+const ME=()=>get('me'),FIRST=()=>get('first')||{},REV=()=>get('review')||{},PR=()=>get('practice')||{ans:{},marks:{}};
+const MAXQ=NUMS.length;
+function stats(){const f={...FIRST(),...(REV().ov||{})},v=Object.values(f);return {score:v.filter(Boolean).length,answered:v.length}}
+
+/* ---------- giao diện: nút tên + nút xếp hạng trên thanh công cụ, hộp thoại ---------- */
+const css=document.createElement('style');css.textContent=`
+.cr-chip{background:#1d313e;border:1px solid #2c4757;color:#f4ecdb;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.cr-chip b{color:var(--gilt2)}
+.cr-modal{position:fixed;inset:0;z-index:9999;background:rgba(10,16,22,.62);display:grid;place-items:center;padding:16px}
+.cr-modal[hidden]{display:none}
+.cr-box{background:#fbf6ea;color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:var(--ui)}
+.cr-box.wide{width:min(720px,100%)}
+.cr-box h3{font-family:var(--serif);font-size:26px;margin:0}
+.cr-box p{margin:0}
+.cr-box label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.cr-box input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid #cbbd9c;border-radius:8px;background:#fffdf6}
+.cr-btn{background:var(--slate);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;width:100%}
+.cr-btn.alt{background:transparent;color:var(--slate);border:1.5px solid var(--slate)}
+.cr-lnk{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px}
+.cr-err{min-height:20px;font-size:14px;color:var(--bad)}
+.cr-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cr-stat div{background:var(--paper);border-radius:10px;padding:8px;text-align:center}
+.cr-stat b{display:block;font-size:22px;color:var(--slate)}.cr-stat span{font-size:12.5px;color:var(--muted)}
+.cr-rank{width:100%;border-collapse:collapse;font-size:15px}
+.cr-rank th{background:var(--night,#0f1b24);color:var(--gilt2);font-family:var(--pix);font-size:10.5px;font-weight:400;text-align:left;padding:8px 10px}
+.cr-rank td{padding:8px 10px;border-top:1px solid #ddd0b2}.cr-rank td.rk{font-size:18px;width:44px;text-align:center}
+.cr-rank tr.me td{background:#fff3cf;font-weight:700}
+.cr-note{background:#fff3cf;border-left:4px solid var(--gilt);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.cr-ov{margin-top:6px;font-size:13.5px;color:#7a5a10;background:#fff3cf;border-radius:8px;padding:4px 10px;display:inline-block}`;
+document.head.appendChild(css);
+const tools=$('header.top .tools');
+tools.insertAdjacentHTML('afterbegin',`<button class="cr-chip" id="crChip"></button><button class="ibtn" id="crRank">🏆 Xếp hạng</button>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="cr-modal" id="crModal" hidden><div class="cr-box"></div></div>`);
+const modal=(h,wide)=>{const m=$('#crModal'),b=m.querySelector('.cr-box');b.classList.toggle('wide',!!wide);b.innerHTML=h;m.hidden=false;return m};
+const close=()=>{$('#crModal').hidden=true};
+function chip(){const me=ME(),s=stats();$('#crChip').innerHTML=me?`👤 ${esc(me.name)} · <b>${s.score}</b>/${MAXQ} điểm`:'✍️ Ghi tên để làm bài'}
+$('#crChip').onclick=()=>ME()?profile():welcome(true);
+$('#crRank').onclick=rank;
+
+function loginErr(e){const c=(e&&e.code)||'';
+  if(c.includes('popup-closed')||c.includes('cancelled'))return 'Cửa sổ đăng nhập Google đã bị đóng trước khi xong. Thử lại, hoặc bấm “Chỉ dùng tên trên máy này”.';
+  if(c.includes('popup-blocked'))return 'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.';
+  if(c.includes('unauthorized-domain'))return 'Trang này chưa được phép đăng nhập. Báo thầy/cô nhé.';
+  if(c.includes('operation-not-allowed'))return 'Cách đăng nhập này đang tắt. Hãy dùng cách còn lại.';
+  return 'Chưa kết nối được (kiểm tra mạng) rồi thử lại.'}
+function welcome(force){
+  if(!force&&ME())return;
+  modal(`<h3>Chào bạn! 👋</h3><p>Ghi tên của bạn để bắt đầu làm bài. Điểm sẽ được lưu và xếp hạng cùng cả lớp.</p>
+    <label>Họ và tên<input type="text" id="crName" maxlength="40" placeholder="VD: Nguyễn Minh Anh" autocomplete="name"></label>
+    <div class="cr-err" id="crErr"></div>
+    ${FBON?`<button class="cr-btn" id="crG">Đăng nhập Google <span style="font-weight:500;opacity:.85">(giữ bài trên mọi máy)</span></button><button class="cr-btn alt" id="crA">Chỉ dùng tên trên máy này</button>`:`<button class="cr-btn" id="crL">Lưu tên</button>`}`);
+  const val=()=>{const n=$('#crName').value.trim().replace(/\s+/g,' ');if(n.length<2){$('#crErr').textContent='Hãy nhập họ tên của bạn.';return null}return {name:n}};
+  $('#crName').focus();$('#crName').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();($('#crA')||$('#crL')).click()}});
+  if($('#crL'))$('#crL').onclick=()=>{const v=val();if(!v)return;set('me',{...v,mode:'local'});close();chip()};
+  if($('#crG'))$('#crG').onclick=async()=>{const v=val();if(!v)return;$('#crErr').textContent='Đang mở cửa sổ đăng nhập…';
+    try{const u=await FB.google();await afterLogin({...v,mode:'google',uid:u.uid})}catch(e){$('#crErr').textContent=loginErr(e)}};
+  if($('#crA'))$('#crA').onclick=async()=>{const v=val();if(!v)return;$('#crErr').textContent='Đang lưu…';
+    try{await fbReady();const u=await FB.anon();await afterLogin({...v,mode:'anon',uid:u.uid})}catch(e){$('#crErr').textContent=loginErr(e)}};
+}
+function fbReady(){return window.FB?Promise.resolve():new Promise((res,rej)=>{addEventListener('fb-ready',res,{once:true});setTimeout(()=>rej(new Error('timeout')),15000)})}
+async function afterLogin(me){
+  try{const raw=await FB.pull(me.uid);if(raw)merge(raw)}catch(e){}
+  set('me',me);close();chip();await pullReview();syncNow();loadPractice(true);
+}
+function merge(raw){let r;try{r=JSON.parse(raw)}catch(e){return}
+  if(r.first)set('first',{...r.first,...FIRST()});
+  if(r.practice&&!Object.keys(PR().marks||{}).length)set('practice',r.practice);
+}
+function profile(){
+  const me=ME(),s=stats();
+  modal(`<h3>${esc(me.name)}</h3><p style="color:var(--muted);font-size:14px">${me.mode==='google'?'Đăng nhập Google: bài làm được lưu trên mọi máy.':'Bài làm lưu trên máy này.'}</p>
+    <div class="cr-stat"><div><b>${s.score}</b><span>điểm</span></div><div><b>${s.answered}/${MAXQ}</b><span>câu đã làm</span></div></div>
+    <label>Họ và tên<input type="text" id="crName" maxlength="40" value="${esc(me.name)}"></label><div class="cr-err" id="crErr"></div>
+    <button class="cr-btn" id="crSave">Lưu</button>
+    ${me.mode==='google'&&FBON&&!(window.FB&&FB.user)?`<button class="cr-btn alt" id="crRe">Đăng nhập Google lại</button>`:''}
+    <button class="cr-btn alt" id="crOut">${me.mode==='google'?'Đăng xuất':'Đổi người dùng'}</button><button class="cr-lnk" id="crClose">Đóng</button>`);
+  $('#crClose').onclick=close;
+  $('#crSave').onclick=()=>{const n=$('#crName').value.trim().replace(/\s+/g,' ');if(n.length<2){$('#crErr').textContent='Hãy nhập họ tên của bạn.';return}set('me',{...ME(),name:n});close();chip();syncNow()};
+  if($('#crRe'))$('#crRe').onclick=async()=>{try{const u=await FB.google();await afterLogin({...ME(),uid:u.uid,mode:'google'})}catch(e){$('#crErr').textContent=loginErr(e)}};
+  $('#crOut').onclick=async()=>{
+    if(!confirm(me.mode==='google'?'Đăng xuất? Bài làm đã lưu trên mạng, lần sau đăng nhập lại sẽ có.':'Đổi người dùng sẽ XOÁ bài làm của bạn trên máy này. Tiếp tục?'))return;
+    if(me.mode==='google')await syncNow();try{if(window.FB)await FB.out()}catch(e){}
+    Object.keys(localStorage).filter(k=>k.startsWith('cr:'+X+':')).forEach(k=>localStorage.removeItem(k));location.reload()};
+}
+
+/* ---------- Practice: lưu, khôi phục, điểm lần đầu ---------- */
+let restoring=false,loaded=false;
+window.__cr={
+  mark(n,ok,u){
+    if(restoring)return;
+    const f=FIRST();if(!(n in f)){f[n]=ok?1:0;set('first',f)}
+    const p=PR();p.ans[n]=u;p.marks[n]=ok;set('practice',p);chip();syncSoon();
+  },
+  practiceRendered(){
+    if(!ME())return;
+    const r=$('#redo');if(r)r.addEventListener('click',()=>{set('practice',{ans:{},marks:{}})},true);
+    if(!loaded)loadPractice(false);
+    decorate();
+  }
+};
+function loadPractice(force){
+  if(loaded&&!force)return;loaded=true;
+  const p=PR();if(!Object.keys(p.marks||{}).length)return;
+  if(!$('#pq')||!$('#pq').innerHTML)return;
+  restoring=true;
+  try{P.marks={};restore(p.ans||{});Object.keys(p.marks).forEach(n=>markOne(+n,p.ans[n]));palette();scoreBar();renderPsg&&renderPsg()}finally{restoring=false}
+  decorate();
+}
+function decorate(){
+  const rv=REV();
+  $$('.cr-ov').forEach(x=>x.remove());
+  Object.entries(rv.ov||{}).forEach(([n,v])=>{const q=$('#q'+n),box=(q&&q.closest('li'))||$('#r'+n);if(box&&box.querySelector('.res'))box.insertAdjacentHTML('beforeend',`<div class="cr-ov">✏️ Thầy/cô chấm lại: <b>${v?'Đúng':'Sai'}</b></div>`)});
+  const old=$('#crNote');if(old)old.remove();
+  const note=(rv.notes||{}).practice;
+  if(note&&$('#pq'))$('#pq').insertAdjacentHTML('afterbegin',`<div class="cr-note" id="crNote"><b>💬 Nhận xét của thầy/cô</b><div>${esc(note).replace(/\n/g,'<br>')}</div></div>`);
+}
+
+/* ---------- đồng bộ + nhận chấm lại ---------- */
+let syncT=null;
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,2000)}
+async function syncNow(){
+  clearTimeout(syncT);const me=ME();
+  if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
+  const s=stats();
+  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:me.mode},JSON.stringify({first:FIRST(),practice:PR(),me}))}catch(e){}
+}
+async function pullReview(){
+  const me=ME();if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
+  let r;try{r=await FB.review(me.uid)}catch(e){return}r=r||{};
+  if(r.resetAt&&r.resetAt>(get('resetSeen')||0)){
+    ['first','practice'].forEach(k=>localStorage.removeItem(K(k)));set('resetSeen',r.resetAt);set('review',{ov:{},notes:r.notes||{}});
+    alert('Thầy/cô đã cho bạn làm lại bài từ đầu.');location.reload();return}
+  const before=JSON.stringify(REV());set('review',{ov:r.ov||{},notes:r.notes||{}});
+  if(before!==JSON.stringify(REV())){chip();syncSoon();decorate()}
+}
+addEventListener('fb-auth',()=>{chip();syncSoon();pullReview()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow();else pullReview()});
+
+/* ---------- bảng xếp hạng ---------- */
+async function rank(){
+  modal(`<h3>🏆 Bảng xếp hạng</h3><p style="color:var(--muted);font-size:14px">Điểm = số câu đúng ở <b>lần làm đầu tiên</b> trong Practice (tối đa ${MAXQ}). Làm lại không được cộng thêm.</p><div id="crRk">Đang tải…</div><button class="cr-lnk" id="crClose">Đóng</button>`,true);
+  $('#crClose').onclick=close;
+  if(!FBON){$('#crRk').textContent='Bảng xếp hạng chưa được bật cho trang này.';return}
+  let rows;try{await syncNow();await fbReady();rows=await FB.board()}catch(e){$('#crRk').textContent='Chưa tải được bảng xếp hạng (kiểm tra mạng) rồi thử lại.';return}
+  const me=ME(),fmt=t=>t?new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',medal=i=>i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+  rows.sort((a,b)=>b.score-a.score||a.answered-b.answered||a.t-b.t);
+  $('#crRk').innerHTML=rows.length?`<div style="overflow:auto"><table class="cr-rank"><tr><th>#</th><th>Học sinh</th><th>Điểm</th><th>Câu đã làm</th><th>Cập nhật</th></tr>${rows.map((r,i)=>`<tr class="${me&&me.uid===r.id?'me':''}"><td class="rk">${medal(i)}</td><td>${esc(r.name)}</td><td><b>${r.score}</b></td><td>${r.answered}</td><td style="color:var(--muted);font-size:13px">${fmt(r.t)}</td></tr>`).join('')}</table></div>`:'Chưa có ai trên bảng xếp hạng. Hãy là người đầu tiên!';
+}
+
+chip();
+welcome(false);
+})();
+</script>
+<script type="module">// Kết nối Firebase cho chế độ lớp học (tiền tố dữ liệu: window.__CR.pfx, ví dụ "maps" -> maps_board…)
+if (window.__FB && window.__CR) {
+  try {
+    const V = '10.12.2', B = `https://www.gstatic.com/firebasejs/${V}/`;
+    const { initializeApp } = await import(B + 'firebase-app.js');
+    const A = await import(B + 'firebase-auth.js');
+    const F = await import(B + 'firebase-firestore.js');
+    const app = initializeApp(window.__FB);
+    const auth = A.getAuth(app), db = F.getFirestore(app), X = window.__CR.pfx;
+    const FB = {
+      user: null,
+      async google() { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return (await A.signInWithPopup(auth, p)).user; },
+      async anon() { return auth.currentUser && auth.currentUser.isAnonymous ? auth.currentUser : (await A.signInAnonymously(auth)).user; },
+      async out() { await A.signOut(auth); },
+      async push(uid, summary, data) {
+        await Promise.all([
+          F.setDoc(F.doc(db, X + '_board', uid), { ...summary, updated: F.serverTimestamp() }),
+          F.setDoc(F.doc(db, X + '_progress', uid), { data, updated: F.serverTimestamp() }),
+        ]);
+      },
+      async pull(uid) { const s = await F.getDoc(F.doc(db, X + '_progress', uid)); return s.exists() ? s.data().data : null; },
+      async review(uid) { const s = await F.getDoc(F.doc(db, X + '_review', uid)); return s.exists() ? s.data() : null; },
+      async board() {
+        const q = F.query(F.collection(db, X + '_board'), F.orderBy('score', 'desc'), F.limit(300));
+        return (await F.getDocs(q)).docs.map(d => { const x = d.data(); return { id: d.id, name: x.name, score: x.score | 0, answered: x.answered | 0, t: x.updated && x.updated.toMillis ? x.updated.toMillis() : 0 }; });
+      },
+    };
+    window.FB = FB;
+    A.onAuthStateChanged(auth, u => { FB.user = u; dispatchEvent(new Event('fb-auth')); });
+    dispatchEvent(new Event('fb-ready'));
+  } catch (e) { console.warn('fb init', e); }
+}
 </script>
 </body>
 </html>
