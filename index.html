@@ -275,6 +275,8 @@ ruby.w rt{font-family:var(--ui);font-size:.5em;color:#4b5a6a;line-height:1.1}
 .tf p{margin:0 0 8px}
 .tf .ch{display:flex;gap:8px;flex-wrap:wrap}
 .tf .ch.col{flex-direction:column;align-items:stretch}
+.tf .ch.lt label{min-width:44px;justify-content:center}
+.psg b.pl{display:inline-block;font:700 13px/1.6 var(--ui);background:var(--ink,#222);color:var(--paper,#fff);border-radius:4px;padding:0 7px;margin-right:4px}
 .tf label{border:1px solid #cfc3a6;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px;background:var(--paper);position:relative}
 .tf input[type=radio]{position:absolute;opacity:0}
 .tf label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -1066,7 +1068,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         <h2 id="tocHead"></h2>
         <ol id="tocList"></ol>
         <div class="note" id="coverNote"></div>
-        <p class="credit">Giọng đọc: ElevenLabs · Nhận xét AI: Groq</p>
         <div class="row">
           <button class="btn gilt" id="playGame" hidden>▶ Chơi game mở đầu</button>
           <button class="btn" data-go="read">Bắt đầu đọc</button>
@@ -1417,7 +1418,7 @@ function trHTML(r){const sc=Math.max(0,Math.min(10,+r.score||0)),col=sc>=8?'#2f7
   return `<div class="tsc"><b style="color:${col}">${sc}/10</b><div class="bar"><i style="width:${sc*10}%;background:${col}"></i></div><span class="vd" style="color:${col}">${esc(r.verdict||'')}</span></div>
    ${r.good?`<div class="good">✓ ${esc(r.good)}</div>`:''}
    ${(r.issues||[]).length?`<ul>${r.issues.map(x=>`<li>${x.yours?`<span class="bad">${esc(x.yours)}</span> → `:''}${x.fix?`<span class="fix">${esc(x.fix)}</span>`:''}${x.why?` <span style="color:var(--muted)">(${esc(x.why)})</span>`:''}</li>`).join('')}</ul>`:''}
-   ${r.offline?'<div class="wait">Chưa kết nối được AI. Thử lại khi có mạng.</div>':''}
+   ${r.offline?'<div class="wait">Chưa chấm được. Thử lại khi có mạng.</div>':''}
    ${r.better?`<div class="best"><b>BẢN DỊCH GỢI Ý</b>${esc(r.better)}</div>`:''}`}
 function trWire(){const t=$('#trIn');if(!t)return;const id=trId();
   t.oninput=()=>{TRD[id]=t.value};
@@ -1425,7 +1426,7 @@ function trWire(){const t=$('#trIn');if(!t)return;const id=trId();
   $('#trGo').onclick=trCheck}
 async function trCheck(){
   const id=trId(),c=CH[R.ch],en=c.s[R.s],vi=$('#trIn').value.trim();if(!vi){$('#trIn').focus();return}
-  const box=$('#trRes');box.hidden=false;box.innerHTML='<div class="wait">AI đang đọc bản dịch của bạn…</div>';$('#trGo').disabled=true;
+  const box=$('#trRes');box.hidden=false;box.innerHTML='<div class="wait">Đang chấm bản dịch của bạn…</div>';$('#trGo').disabled=true;
   const gl=W.filter(w=>w.ch===R.ch).map(w=>`${w.term} = ${w.vi}`).join('; ');
   let r;
   try{
@@ -1541,7 +1542,7 @@ function drawFC(){
   <div class="fc-lock" id="fcLock"></div>
   <div class="fc-sent"><h5>✍ Đặt câu với “<b>${esc(w.term)}</b>”</h5>
     <textarea id="fcIn" placeholder="Viết một câu tiếng Anh của riêng bạn…" maxlength="300">${esc(s.text||'')}</textarea>
-    <div class="fc-act"><button class="fc-rec" id="fcRec">🎙 Ghi âm</button><button class="fc-go" id="fcGo">Gửi cho AI nhận xét</button></div>
+    <div class="fc-act"><button class="fc-rec" id="fcRec">🎙 Ghi âm</button><button class="fc-go" id="fcGo">Gửi để nhận xét</button></div>
     <div class="fc-fb" id="fcFb"></div></div>`;
   const card=$('#fcCard');card.onclick=e=>{if(e.target.closest('.fc-say'))return;card.classList.toggle('flip');sfx('page');setTimeout(()=>say(sayOf(w)),250)};
   card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
@@ -1559,11 +1560,11 @@ function fcMove(known){const w=F.deck[F.i];
   else if(known===false){if(!F.seen.has(w.id))F.no++;delete FCS.known[w.id];if(F.deck.indexOf(w,F.i+1)<0)F.deck.push(w);sfx('click')}
   if(known!==null)F.seen.add(w.id);fcSave();F.i++;drawFC()}
 function fcShow(s){const fb=$('#fcFb');fb.className='fc-fb on '+(s.pass?'pass':'fail');
-  fb.innerHTML=`<b>${s.pass?'✓ Đạt':'✗ Chưa đạt'}${s.offline?' (chấm tạm, chưa kết nối được AI)':''}</b>${esc(s.fb||'')}${s.better?`<div class="better">Gợi ý: ${esc(s.better)}</div>`:''}${!s.pass&&s.tries>=3?'<div style="margin-top:6px;color:#d9b96a">Đã thử 3 lần: xem câu gợi ý rồi bạn có thể sang thẻ khác.</div>':''}`}
+  fb.innerHTML=`<b>${s.pass?'✓ Đạt':'✗ Chưa đạt'}${s.offline?' (chấm tạm, chưa có mạng)':''}</b>${esc(s.fb||'')}${s.better?`<div class="better">Gợi ý: ${esc(s.better)}</div>`:''}${!s.pass&&s.tries>=3?'<div style="margin-top:6px;color:#d9b96a">Đã thử 3 lần: xem câu gợi ý rồi bạn có thể sang thẻ khác.</div>':''}`}
 async function fcCheck(){
   const w=F.deck[F.i],text=$('#fcIn').value.trim();if(!text)return;
   const prev=FCS.sent[w.id]||{},tries=(prev.text===text&&prev.fb?prev.tries||1:(prev.tries||0)+1);
-  $('#fcGo').disabled=true;const fb=$('#fcFb');fb.className='fc-fb on wait';fb.textContent='AI đang đọc câu của bạn…';
+  $('#fcGo').disabled=true;const fb=$('#fcFb');fb.className='fc-fb on wait';fb.textContent='Đang đọc câu của bạn…';
   let r;
   try{r=await aiJudge(w,text)}catch(e){r=offlineJudge(w,text)}
   const s={text,pass:!!r.pass,fb:r.feedback||'',better:r.better||'',tries,offline:!!r.offline};
@@ -1583,7 +1584,7 @@ Reply JSON only: {"pass":true|false,"feedback":"1-2 short, encouraging sentences
 }
 function offlineJudge(w,text){const key=sayOf(w).toLowerCase().split(/[ /]/)[0],st=key.slice(0,Math.max(4,key.length-2));
   const has=text.toLowerCase().includes(st),long=text.split(/\s+/).length>=5;
-  return {pass:has&&long,offline:true,feedback:has?(long?'Câu có dùng từ cần học. Khi có mạng, gửi lại để AI nhận xét kỹ hơn.':'Câu hơi ngắn, viết ít nhất 5 từ nhé.'):`Câu chưa có từ “${w.term}”.`}}
+  return {pass:has&&long,offline:true,feedback:has?(long?'Câu có dùng từ cần học. Khi có mạng, gửi lại để được nhận xét kỹ hơn.':'Câu hơi ngắn, viết ít nhất 5 từ nhé.'):`Câu chưa có từ “${w.term}”.`}}
 /* Ghi âm: gửi tiếng nói cho Whisper (Groq) để chuyển thành chữ; không được thì dùng nhận dạng giọng nói của trình duyệt */
 function fcStopRec(){if(F.rec){try{F.rec.stop()}catch(e){}}}
 async function fcRec(){
@@ -1647,22 +1648,27 @@ function renderColloc(){
    ynng  YES / NO / NOT GIVEN          items: [[n,'statement'],...]
    mc    trắc nghiệm A/B/C/D           items: [[n,'stem',['option A','option B',...]],...]  đáp án: 'A'
    short trả lời ngắn / điền 1 ô       items: [[n,'question'],...]          đáp án: ['đáp án','biến thể',...]
-   notes điền ghi chú (như Davies)     notesTitle, sections:[{sec,items:[['text ',n,' text'],...]}]
+   notes điền ghi chú (như Davies)     notesTitle, sections:[{sec,items:[['text ',n,' text'],...]}]  (sec:'' = tóm tắt, không có tiêu đề mục)
+   para  nối thông tin với đoạn A–H    letters:'ABCDEFGH', items: [[n,'statement'],...]       đáp án: 'C'
+   multi chọn N chữ cái (Choose TWO)   nums:[9,10], stem, opts:['...',...]                     đáp án mỗi số: 'A' (không cần đúng thứ tự)
+   Chương có L:'A' sẽ hiện chữ cái đoạn trong bài đọc ở tab Practice.
 */
 const CHOICE={tfng:['TRUE','FALSE','NOT GIVEN'],ynng:['YES','NO','NOT GIVEN']};
 const DEFS={tfng:[['TRUE','if the statement agrees with the information'],['FALSE','if the statement contradicts the information'],['NOT GIVEN','if there is no information on this']],
             ynng:[['YES','if the statement agrees with the claims of the writer'],['NO','if the statement contradicts the claims of the writer'],['NOT GIVEN','if it is impossible to say what the writer thinks about this']]};
 const LET='ABCDEFGH';
-function groupNums(g){return g.type==='notes'?g.sections.flatMap(s=>s.items.flat().filter(x=>typeof x==='number')):g.items.map(i=>i[0])}
+function groupNums(g){return g.type==='multi'?g.nums:g.type==='notes'?g.sections.flatMap(s=>s.items.flat().filter(x=>typeof x==='number')):g.items.map(i=>i[0])}
 const NUMS=QG.flatMap(groupNums);
 const TYPE=Object.fromEntries(QG.flatMap(g=>groupNums(g).map(n=>[n,g.type])));
 const isText=n=>TYPE[n]==='short'||TYPE[n]==='notes';
+const MULTI=Object.fromEntries(QG.filter(g=>g.type==='multi').flatMap(g=>g.nums.map(n=>[n,g])));
+const multiPicked=g=>$$(`input[name=qm${g.nums[0]}]:checked`).map(i=>i.value).sort();
 const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
 const P={sub:false,showPsg:false,marks:null};
 const evList=n=>{const e=ANS[n]&&ANS[n].ev;return e?[].concat(e):[]};
 
 function passageHTML(hl){
-  return CH.map((c,ci)=>`${c.newPara===false?'':'<p>'}${c.s.map((s,si)=>{const h=esc(s),on=hl&&hl.some(e=>s.includes(e));return `<span class="ps" id="ps-${ci}-${si}">${on?`<mark>${h}</mark>`:h}</span>`}).join(' ')}`).join('');
+  return CH.map((c,ci)=>`${c.newPara===false?'':'<p>'}${c.L?`<b class="pl">${c.L}</b> `:''}${c.s.map((s,si)=>{const h=esc(s),on=hl&&hl.some(e=>s.includes(e));return `<span class="ps" id="ps-${ci}-${si}">${on?`<mark>${h}</mark>`:h}</span>`}).join(' ')}`).join('');
 }
 function groupHTML(g){
   const nums=groupNums(g);
@@ -1674,11 +1680,19 @@ function groupHTML(g){
   if(g.type==='mc'){
     return head+g.items.map(([n,s,opts])=>`<div class="tf" id="tf${n}"><p><b>${n}</b> ${esc(s)}</p><div class="ch col">${opts.map((o,i)=>`<label><input type="radio" name="q${n}" value="${LET[i]}"> <b>${LET[i]}</b>&nbsp; ${esc(o)}</label>`).join('')}</div><div id="r${n}"></div></div>`).join('');
   }
+  if(g.type==='para'){
+    const L=g.letters||'ABCDEFGH';
+    return head+g.items.map(([n,s])=>`<div class="tf" id="tf${n}"><p><b>${n}</b> ${esc(s)}</p><div class="ch lt">${[...L].map(v=>`<label><input type="radio" name="q${n}" value="${v}"> ${v}</label>`).join('')}</div><div id="r${n}"></div></div>`).join('');
+  }
+  if(g.type==='multi'){
+    const k=g.nums.length,f=g.nums[0];
+    return head+`<div class="tf" id="tf${f}"><p><b>${g.nums.join('–')}</b> ${esc(g.stem||'')}</p><div class="ch col">${g.opts.map((o,i)=>`<label><input type="checkbox" name="qm${f}" value="${LET[i]}" data-max="${k}"> <b>${LET[i]}</b>&nbsp; ${esc(o)}</label>`).join('')}</div>${g.nums.map(n=>`<div id="r${n}"></div>`).join('')}</div>`;
+  }
   if(g.type==='short'){
     return head+g.items.map(([n,s])=>`<div class="tf" id="tf${n}"><p><b>${n}</b> ${esc(s)}</p><input class="blank wide" id="q${n}" type="text" autocomplete="off" spellcheck="false" aria-label="Câu ${n}" placeholder="Câu trả lời"><div id="r${n}"></div></div>`).join('');
   }
   if(g.type==='notes'){
-    const body=g.sections.map(n=>`<h4>${esc(n.sec)}</h4><ul>${n.items.map(it=>`<li>${it.map(x=>typeof x==='number'?`<span class="qn">${x}</span> <input class="blank" id="q${x}" type="text" autocomplete="off" spellcheck="false" aria-label="Câu ${x}">`:esc(x)).join('')}</li>`).join('')}</ul>`).join('');
+    const body=g.sections.map(n=>`${n.sec?`<h4>${esc(n.sec)}</h4>`:''}<ul>${n.items.map(it=>`<li>${it.map(x=>typeof x==='number'?`<span class="qn">${x}</span> <input class="blank" id="q${x}" type="text" autocomplete="off" spellcheck="false" aria-label="Câu ${x}">`:esc(x)).join('')}</li>`).join('')}</ul>`).join('');
     return head+`<div class="notes">${g.notesTitle?`<h3>${esc(g.notesTitle)}</h3>`:''}${body}</div>`;
   }
   return '';
@@ -1693,6 +1707,7 @@ function renderPractice(){
   $('#redo').onclick=()=>{P.sub=false;P.marks=null;$$('#pq input').forEach(i=>{if(i.type==='radio')i.checked=false;else i.value=''});renderPractice();window.scrollTo({top:0})};
   $('#togPsg').onclick=()=>{P.showPsg=!P.showPsg;renderPractice()};
   $$('#pq input').forEach(i=>i.addEventListener('input',palette));
+  $$('#pq input[data-max]').forEach(i=>i.addEventListener('change',()=>{const all=$$(`input[name=${i.name}]:checked`);if(all.length>+i.dataset.max){i.checked=false;palette()}}));
   restore(keep);
   if(P.sub)submitP(true);
 }
@@ -1700,8 +1715,8 @@ function renderPsg(){
   $('#psgCol').innerHTML=P.showPsg?`<div class="psg" id="psg"><h3>${esc(D.title)}</h3>${passageHTML(P.sub?NUMS.flatMap(evList):null)}</div>`:'';
   $('#pwrap').classList.toggle('one',!P.showPsg);
 }
-function snapshot(){const o={};NUMS.forEach(n=>{if(isText(n)){const el=$('#q'+n);o[n]=el?el.value:''}else{const r=$(`input[name=q${n}]:checked`);o[n]=r?r.value:''}});return o}
-function restore(o){NUMS.forEach(n=>{if(!o[n])return;if(isText(n)){const el=$('#q'+n);if(el)el.value=o[n]}else{const r=$(`input[name=q${n}][value="${o[n]}"]`);if(r)r.checked=true}});palette()}
+function snapshot(){const o={};NUMS.forEach(n=>{if(MULTI[n]){const g=MULTI[n];o[n]=multiPicked(g)[g.nums.indexOf(n)]||''}else if(isText(n)){const el=$('#q'+n);o[n]=el?el.value:''}else{const r=$(`input[name=q${n}]:checked`);o[n]=r?r.value:''}});return o}
+function restore(o){NUMS.forEach(n=>{if(!o[n])return;if(MULTI[n]){const r=$(`input[name=qm${MULTI[n].nums[0]}][value="${o[n]}"]`);if(r)r.checked=true}else if(isText(n)){const el=$('#q'+n);if(el)el.value=o[n]}else{const r=$(`input[name=q${n}][value="${o[n]}"]`);if(r)r.checked=true}});palette()}
 function palette(){
   const s=snapshot();let done=0;
   $('#qpal').innerHTML=NUMS.map(n=>{const d=!!(s[n]&&s[n].trim());if(d)done++;const m=P.marks?(P.marks[n]?'good':'bad'):(d?'done':'');return `<a href="#practice" data-n="${n}" class="${m}">${n}</a>`}).join('')+`<div class="sp"><span style="font-weight:700">${done}/${NUMS.length}</span></div>`;
@@ -1710,9 +1725,10 @@ function palette(){
 function isRight(n,u){
   const a=ANS[n];if(!a)return false;
   if(isText(n)){const ok=[].concat(a.a).map(norm);return ok.includes(norm(u))}
+  if(MULTI[n])return !!u&&MULTI[n].nums.some(m=>ANS[m]&&ANS[m].a===u);
   return u===a.a;
 }
-function showAns(n){const a=ANS[n];return isText(n)?[].concat(a.a)[0]:a.a}
+function showAns(n){const a=ANS[n];if(MULTI[n])return MULTI[n].nums.map(m=>ANS[m].a).sort().join(', ');return isText(n)?[].concat(a.a)[0]:a.a}
 function submitP(silent){
   const s=snapshot();let score=0;const marks={};
   NUMS.forEach(n=>{
@@ -1722,6 +1738,7 @@ function submitP(silent){
     const html=`<div class="res ${ok?'good':'bad'}"><b>${ok?'Đúng':'Chưa đúng'}.</b> Đáp án: <b>${esc(showAns(n)||'?')}</b>${ok||!u?'':` (bạn chọn: ${esc(u)})`}${a.why?`<br>${esc(a.why)}`:''}${ev.length?`<br><q>${esc(ev.join(' … '))}</q><button class="find" data-find="${n}">Tìm trong bài</button>`:''}</div>`;
     if(TYPE[n]==='notes'){const inp=$('#q'+n);inp.classList.add(ok?'good':'bad');inp.disabled=true;const li=inp.closest('li');li.querySelector('.res')?.remove();li.insertAdjacentHTML('beforeend',html)}
     else{$('#r'+n).innerHTML=html;if(isText(n)){const inp=$('#q'+n);inp.classList.add(ok?'good':'bad');inp.disabled=true}else $$(`input[name=q${n}]`).forEach(i=>i.disabled=true)}
+    if(MULTI[n])$$(`input[name=qm${MULTI[n].nums[0]}]`).forEach(i=>i.disabled=true);
   });
   P.sub=true;P.marks=marks;
   $('#score').classList.add('on');$('#scoreN').textContent=score+' / '+NUMS.length;
