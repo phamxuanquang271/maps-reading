@@ -2040,7 +2040,11 @@ async function pullReview(){
   const before=JSON.stringify(REV());set('review',{ov:r.ov||{},notes:r.notes||{}});
   if(before!==JSON.stringify(REV())){chip();syncSoon();decorate()}
 }
-addEventListener('fb-auth',()=>{chip();syncSoon();pullReview()});
+/* vào từ trang Bài tập về nhà (cùng tên miền, đã đăng nhập): dùng luôn tên + tài khoản đó, không hỏi lại */
+function hwAdopt(){if(ME()||window.__VIEW||!window.FB||!FB.user)return false;
+  let h;try{h=JSON.parse(localStorage.getItem('hw:me'))}catch(e){}
+  if(!h||h.uid!==FB.user.uid||!h.name)return false;afterLogin({name:h.name,mode:h.mode==='google'?'google':'anon',uid:h.uid});return true}
+addEventListener('fb-auth',()=>{if(hwAdopt())return;chip();syncSoon();pullReview()});
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow();else pullReview()});
 
 /* ---------- bảng xếp hạng ---------- */
