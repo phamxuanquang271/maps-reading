@@ -344,6 +344,8 @@ ruby.w rt{font-family:var(--ui);font-size:.5em;color:#4b5a6a;line-height:1.1}
 }
 @media (prefers-reduced-motion:reduce){.fin{transition:none}}
 .say1{background:none;border:0;cursor:pointer;font-size:.8em;padding:0 2px;vertical-align:middle;opacity:.8}.say1:hover{opacity:1;transform:scale(1.15)}
+.gapbx{margin:10px 0;padding:6px 10px;border:2px dashed var(--gilt,#c9962f);border-radius:6px;text-align:center;opacity:.85}.gapbx b{font-family:Silkscreen,monospace}
+.gopts{margin:8px 0 14px;display:grid;gap:8px}.gopts p{margin:0;padding:8px 10px;border-left:3px solid var(--gilt,#c9962f);background:rgba(201,150,47,.08);font-family:Newsreader,serif;font-size:16px;line-height:1.45}.gopts b{font-family:Silkscreen,monospace;margin-right:6px}
 </style>
 </head>
 <body>
@@ -1176,6 +1178,7 @@ window.__SAY={"appeal": "data:audio/mpeg;base64,//s4xAAABBwDJ6CEQDEBAib0EIwESDFY
 window.READING={
 instant:true,
 classroom:'maps',
+wordbook:'cr:maps:wb',
 title:'When maps were made for the public',
 subtitle:'Reading Passage 1 · Book 4 · Test 1',
 cover:{img:'game:title',pos:'50% 60%',eyebrow:'READING PASSAGE · MAPS 1865–1936',
@@ -1304,6 +1307,216 @@ answers:{
 
 /* ---- chú thích tên riêng (fn) bổ sung ---- */
 (function(R,A){for(const k in A){const c=R.chapters[+k];const have=new Set((c.fn||[]).map(f=>f[0]));c.fn=(c.fn||[]).concat(A[k].filter(f=>!have.has(f[0])))}})(window.READING,{"1": [["American Civil War (1861–1865)", "the war between the northern and southern states of the USA", "Nội chiến Mỹ giữa các bang miền Bắc và miền Nam."], ["Rand McNally", "an American map publisher, still famous today", "Nhà xuất bản bản đồ nổi tiếng của Mỹ, đến nay vẫn còn hoạt động."]], "2": [["Cycler’s Guide and Road Book of California", "an early guidebook for cyclists", "Một trong những sách hướng dẫn đi xe đạp đầu tiên, cho bang California (Mỹ)."]], "3": [["André Michelin", "co-founder of the French tyre company Michelin", "Đồng sáng lập hãng lốp xe Michelin (Pháp). Cuốn hướng dẫn của ông về sau thành “Michelin Guide”, nổi tiếng thế giới với việc xếp hạng sao cho nhà hàng."]], "4": [["American Automobile Association (AAA)", "an American club for car drivers", "Hiệp hội Ô tô Mỹ, tổ chức hỗ trợ người lái xe (cứu hộ, bản đồ, bảo hiểm)."]], "6": [["World War I (1914–1918)", "the First World War", "Chiến tranh thế giới thứ nhất; máy bay được dùng nhiều nên kỹ thuật làm bản đồ hàng không phát triển mạnh."]], "7": [["London Underground", "London’s underground railway, often called “the Tube”", "Hệ thống tàu điện ngầm London, lâu đời nhất thế giới (1863), người Anh gọi thân mật là “the Tube”."], ["Harry Beck", "the man who drew the famous London Tube map", "Người vẽ sơ đồ tàu điện ngầm London kiểu “mạch điện” năm 1931."]], "8": [["Phyllis Pearsall", "a painter who made the A–Z map of London", "Hoạ sĩ người Anh; tương truyền bà đã tự đi bộ khắp các con phố London để lập bản đồ."], ["A–Z", "a street atlas (British people say “A to Zed”)", "Tập bản đồ đường phố có bảng tra tên phố theo vần A–Z; người London gọi mọi cuốn bản đồ phố là “an A–Z”."]]});
+;
+window.__WB={"key": "cr:maps:wb", "where": "reading"};window.__WB.src=(window.READING||{}).title;
+/* ======================================================================
+   SỔ TỪ: học sinh bôi đen / chạm đúp / giữ lâu một từ (tối đa 4 từ) → "＋ Sổ từ".
+   Cấu hình: window.__WB={key:'u2:wb', where:'unit'|'reading', src:'tên bài'}
+   Lưu ở localStorage[key] = {items:[{id,w,ctx,src,at,k,m:{pos,ipa,vi,en,ex,exVi}}]}
+   (cùng tên miền nên trang unit và bài đọc lồng bên trong dùng chung một sổ;
+    trang unit đồng bộ khoá này lên mạng cùng tiến độ → giáo viên xem được).
+   Nghĩa: lấy từ danh sách từ vựng của bài đọc nếu có, nếu không thì tra theo ngữ cảnh.
+   Mở sổ: WB.open(); ôn flashcard: WB.review().
+   ====================================================================== */
+(function(){
+const CFG=window.__WB||{};if(!CFG.key)return;
+const KEY=CFG.key,VIEW=!!window.__VIEW;
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim();
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.items)?d:{items:[]}}catch(e){return {items:[]}}};
+const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}changed()};
+const subs=[];function changed(){subs.forEach(f=>{try{f()}catch(e){}});try{if(window.parent!==window)parent.postMessage({crDirty:1},'*')}catch(e){}}
+addEventListener('storage',e=>{if(e.key===KEY){subs.forEach(f=>{try{f()}catch(_){}});if(PANEL&&!PANEL.hidden&&!FC)renderList()}});
+
+/* ---------- CSS ---------- */
+const css=document.createElement('style');css.textContent=`
+#wbChip{position:fixed;z-index:2147483600;background:#1f3b36;color:#fff;border:0;border-radius:999px;padding:7px 13px;font:700 14px/1 system-ui,-apple-system,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+#wbChip:hover{background:#2c5048}
+#wbToast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:2147483601;background:#1f3b36;color:#fff;padding:9px 15px;border-radius:10px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#wbToast.on{opacity:1}
+#wbFab{position:fixed;left:14px;bottom:14px;z-index:2147483500;background:#1f3b36;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:700 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#wbPanel{position:fixed;inset:0;z-index:2147483550;background:rgba(15,20,25,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#wbPanel[hidden]{display:none}
+#wbBox{background:#fbf8f1;color:#1d2321;width:min(760px,100%);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#wbBox header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px;background:#1f3b36;color:#fff}
+#wbBox header h3{margin:0;font-size:20px;flex:1;min-width:200px}
+#wbBox header small{display:block;font-weight:500;opacity:.8;font-size:13px}
+.wbBtn{border:0;border-radius:9px;padding:9px 14px;font:700 14px/1 system-ui,sans-serif;cursor:pointer;background:#ff7a4d;color:#fff}
+.wbBtn.alt{background:#fff;color:#1f3b36;border:1px solid #d8d0c0}.wbBtn:disabled{opacity:.45;cursor:default}
+.wbBody{padding:14px 20px 20px}
+.wbTip{background:#fff4e0;border:1px solid #f1d9a8;border-radius:10px;padding:10px 12px;font-size:14px;color:#5a4320;margin-bottom:12px}
+.wbSrc{margin:16px 0 6px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a6a50}
+.wbRow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 12px;border:1px solid #e6dfd0;border-radius:11px;background:#fff;margin:6px 0}
+.wbRow.known{opacity:.6}
+.wbW{font:700 18px/1.3 Georgia,"Newsreader",serif}.wbW i{font:400 13px system-ui,sans-serif;color:#7a7060}
+.wbVi{font-weight:600;color:#1f3b36}.wbEn{font-size:14px;color:#5a5448}
+.wbCtx{font:italic 14px/1.45 Georgia,serif;color:#6a6252;margin-top:3px}.wbCtx mark{background:#ffe7a8;color:inherit;padding:0 2px;border-radius:3px}
+.wbAct{display:flex;gap:6px;align-items:flex-start}
+.wbAct button{border:1px solid #d8d0c0;background:#fff;border-radius:8px;padding:5px 8px;font:600 12.5px system-ui,sans-serif;cursor:pointer;color:#1f3b36}
+.wbAct button.on{background:#3e8e5e;color:#fff;border-color:#3e8e5e}
+.wbEmpty{padding:24px;text-align:center;color:#7a7060}
+.wbCard{perspective:1200px;margin:10px auto 14px;max-width:520px}
+.wbInner{position:relative;min-height:260px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.wbInner.flip{transform:rotateY(180deg)}
+.wbFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:1px solid #e6dfd0;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;gap:8px}
+.wbBack{transform:rotateY(180deg)}
+.wbBig{font:700 32px/1.2 Georgia,"Newsreader",serif;color:#1d2321}
+.wbMid{font:700 24px/1.3 system-ui,sans-serif;color:#1f3b36}
+.wbSmall{font-size:14px;color:#6a6252}
+.wbFcBar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.wbProg{text-align:center;font:600 13px system-ui,sans-serif;color:#7a7060}
+`;document.head.appendChild(css);
+
+/* ---------- chọn từ ---------- */
+let chip,toastEl,toastT,pending=null;
+function toast(t){if(!toastEl){toastEl=document.createElement('div');toastEl.id='wbToast';toastEl.setAttribute('role','status');document.body.appendChild(toastEl)}
+  toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2000)}
+function hideChip(){if(chip)chip.hidden=true;pending=null}
+function inField(n){const el=n&&(n.nodeType===1?n:n.parentElement);return !!(el&&el.closest&&el.closest('input,textarea,select,nav,header,[contenteditable],#wbPanel,#wbChip,.dv-shell,canvas'))}
+function sentenceOf(node,word){
+  const el=node&&(node.nodeType===1?node:node.parentElement);if(!el)return '';
+  const blk=el.closest('.ps,.ss,p,li,.qt,.q,td,.passage,.inst,.item,.chk,div')||el;
+  let txt=(blk.innerText||blk.textContent||'').replace(/\s+/g,' ').trim();
+  if(txt.length>260){const i=txt.toLowerCase().indexOf(word.toLowerCase());const parts=txt.split(/(?<=[.!?])\s+/);let pos=0;
+    for(const p of parts){if(i>=pos&&i<pos+p.length+1){txt=p;break}pos+=p.length+1}if(txt.length>260)txt=txt.slice(Math.max(0,i-120),i+140)}
+  return txt;
+}
+function srcOf(node){
+  if(CFG.where!=='unit')return CFG.src||document.title;
+  const el=node&&(node.nodeType===1?node:node.parentElement),ex=el&&el.closest('.ex'),sh=document.querySelector('.sechead h2');
+  const h=ex&&ex.querySelector('.exh h3'),no=ex&&ex.querySelector('.exh .no');
+  return (sh?sh.textContent:'')+(h?' · '+(no&&no.textContent?no.textContent+' ':'')+h.textContent:'');
+}
+function onSel(){
+  if(VIEW)return;
+  const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){hideChip();return}
+  let t=s.toString().replace(/[\s ]+/g,' ').trim().replace(/^[^A-Za-z]+|[^A-Za-z']+$/g,'');
+  if(!t||t.length>40||!/^[A-Za-z][A-Za-z'’\- ]*$/.test(t)||t.split(' ').length>4||inField(s.anchorNode)){hideChip();return}
+  const r=s.getRangeAt(0).getBoundingClientRect();if(!r.width&&!r.height){hideChip();return}
+  pending={w:t,ctx:sentenceOf(s.anchorNode,t),src:srcOf(s.anchorNode)};
+  if(!chip){chip=document.createElement('button');chip.id='wbChip';chip.type='button';chip.textContent='＋ Sổ từ';document.body.appendChild(chip);
+    chip.addEventListener('pointerdown',e=>e.preventDefault());chip.addEventListener('click',()=>{if(pending)add(pending);hideChip();try{getSelection().removeAllRanges()}catch(e){}})}
+  chip.hidden=false;const top=r.top-42<8?r.bottom+8:r.top-42;
+  chip.style.top=Math.max(8,top)+'px';chip.style.left=Math.max(8,Math.min(innerWidth-110,r.left+r.width/2-48))+'px';
+}
+let selT;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(onSel,250)});
+addEventListener('scroll',()=>{if(chip&&!chip.hidden)onSel()},{passive:true});
+
+/* ---------- thêm từ + tra nghĩa ---------- */
+function fromReading(w){
+  const R=window.READING;if(!R||!R.words)return null;const n=norm(w);
+  const hit=R.words.find(x=>norm(x.term)===n||norm(x.term).replace(/ … /g,' ')===n)||R.words.find(x=>{try{x.rx.lastIndex=0;const m=x.rx.exec(w);return m&&norm(m[0])===n}catch(e){return false}});
+  return hit?{pos:hit.pos||'',ipa:hit.ipa||'',vi:hit.vi||'',en:hit.en||'',ex:(hit.ex||'').replace(/[{}]/g,''),exVi:hit.exVi||'',say:hit.say||hit.term}:null;
+}
+function add(p){
+  const d=load(),id=norm(p.w);if(!id)return;
+  const old=d.items.find(x=>x.id===id);
+  if(old){toast(`“${p.w}” đã có trong sổ từ`);return}
+  const it={id,w:p.w,ctx:p.ctx||'',src:p.src||'',at:Date.now(),k:0,m:fromReading(p.w)};
+  d.items.push(it);save(d);toast(`Đã thêm “${p.w}” vào sổ từ (${d.items.length} từ)`);
+  if(!it.m)lookup(id);
+}
+const aiKey=()=>{try{return window.__AIK?atob(window.__AIK).split('').reverse().join(''):''}catch(e){return ''}};
+const busy=new Set();
+async function lookup(id){
+  if(busy.has(id))return;const k=aiKey();if(!k)return;
+  const it=load().items.find(x=>x.id===id);if(!it||it.m)return;busy.add(id);
+  const sys=`You are a bilingual English–Vietnamese dictionary for Vietnamese learners (B1–C1). Explain the English word or phrase AS USED in the given sentence.
+Reply JSON only: {"lemma":"base form","pos":"n|v|adj|adv|phr|idiom|...","ipa":"British IPA with slashes","vi":"short natural Vietnamese meaning in this context","en":"easy English definition (A2–B1 words), only this sense","ex":"a NEW short example sentence (not the given one)","exVi":"Vietnamese translation of the example"}`;
+  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai/gpt-oss-120b',temperature:.2,max_completion_tokens:700,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:`Word/phrase: ${it.w}\nSentence: ${it.ctx||'(no sentence)'}`}]})});
+    clearTimeout(tm);if(!res.ok)throw 0;const j=await res.json();const r=JSON.parse(j.choices[0].message.content);
+    const S=v=>typeof v==='string'?v.trim():'';
+    if(S(r.vi)){const d=load(),x=d.items.find(y=>y.id===id);if(x){x.m={pos:S(r.pos),ipa:S(r.ipa),vi:S(r.vi),en:S(r.en),ex:S(r.ex),exVi:S(r.exVi),lemma:S(r.lemma)};save(d);if(PANEL&&!PANEL.hidden&&!FC)renderList()}}
+  }catch(e){}
+  busy.delete(id);
+}
+function fillMissing(){load().items.filter(x=>!x.m).slice(0,8).forEach(x=>lookup(x.id))}
+
+/* ---------- phát âm ---------- */
+function speak(it){
+  const key=(it.m&&it.m.say)||it.w;
+  if(typeof window.say==='function'&&window.__SAY&&window.__SAY[key]){try{window.say(key);return}catch(e){}}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.w);u.lang='en-GB';u.rate=.9;
+    const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- bảng sổ từ + flashcard ---------- */
+let PANEL=null,FC=null;
+function panel(){
+  if(PANEL)return PANEL;
+  PANEL=document.createElement('div');PANEL.id='wbPanel';PANEL.hidden=true;PANEL.innerHTML='<div id="wbBox" role="dialog" aria-label="Sổ từ"></div>';
+  PANEL.addEventListener('click',e=>{if(e.target===PANEL)close()});document.body.appendChild(PANEL);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!PANEL.hidden)close()});return PANEL;
+}
+function close(){if(PANEL){PANEL.hidden=true;FC=null}}
+const q=(ctx,w)=>/^[“"‘']/.test(ctx)?hl(ctx,w):'“'+hl(ctx,w)+'”';
+const hl=(ctx,w)=>{const e=esc(ctx),re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+')','i');return e.replace(re,'<mark>$1</mark>')};
+function renderList(){
+  const d=load(),items=d.items.slice().sort((a,b)=>a.at-b.at),todo=items.filter(x=>!x.k).length;
+  const groups=[];items.forEach(x=>{let g=groups.find(g=>g.s===x.src);if(!g)groups.push(g={s:x.src,a:[]});g.a.push(x)});
+  $('#wbBox').innerHTML=`<header><h3>📒 Sổ từ<small>${items.length} từ · ${todo} chưa thuộc</small></h3>
+    <button class="wbBtn" id="wbGo" ${todo?'':'disabled'}>🃏 Ôn ${todo} từ chưa thuộc</button>${items.length&&!todo?'<button class="wbBtn" id="wbAll">🃏 Ôn lại tất cả</button>':''}<button class="wbBtn alt" id="wbX">Đóng</button></header>
+   <div class="wbBody">${VIEW?'':`<div class="wbTip">Gặp từ chưa biết khi làm bài: <b>bôi đen</b> từ đó (máy tính: có thể <b>nhấp đúp</b>; điện thoại: <b>giữ lâu</b>) rồi bấm <b>＋ Sổ từ</b>. Cuối mỗi phần, mở sổ và ôn bằng flashcard.</div>`}
+    ${items.length?groups.map(g=>`<div class="wbSrc">${esc(g.s||'Khác')}</div>`+g.a.map(x=>{const m=x.m;return `<div class="wbRow ${x.k?'known':''}" data-id="${esc(x.id)}"><div>
+      <div class="wbW">${esc(x.w)} ${m&&(m.pos||m.ipa)?`<i>${esc([m.pos,m.ipa].filter(Boolean).join(' · '))}</i>`:''}</div>
+      ${m?`<div class="wbVi">${esc(m.vi)}</div>${m.en?`<div class="wbEn">${esc(m.en)}</div>`:''}`:`<div class="wbEn">Đang tra nghĩa… (cần mạng)</div>`}
+      ${x.ctx?`<div class="wbCtx">${q(x.ctx,x.w)}</div>`:''}</div>
+      <div class="wbAct"><button data-a="say" title="Nghe">🔊</button>${VIEW?'':`<button data-a="k" class="${x.k?'on':''}" title="Đánh dấu đã thuộc">${x.k?'✓ Đã thuộc':'Đã thuộc?'}</button><button data-a="del" title="Xoá khỏi sổ">✕</button>`}</div></div>`}).join('')).join('')
+      :'<div class="wbEmpty">Sổ từ đang trống. Bôi đen một từ chưa biết trong bài rồi bấm <b>＋ Sổ từ</b> để thêm.</div>'}</div>`;
+  $('#wbX').onclick=close;
+  if($('#wbGo'))$('#wbGo').onclick=()=>review(false);if($('#wbAll'))$('#wbAll').onclick=()=>review(true);
+  PANEL.querySelectorAll('.wbRow').forEach(row=>row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const d=load(),x=d.items.find(y=>y.id===row.dataset.id);if(!x)return;
+    if(b.dataset.a==='say')return speak(x);
+    if(b.dataset.a==='k'){x.k=x.k?0:1;save(d);renderList()}
+    if(b.dataset.a==='del'&&confirm(`Xoá “${x.w}” khỏi sổ từ?`)){d.items=d.items.filter(y=>y!==x);save(d);renderList()}}));
+  fillMissing();
+}
+function open(){panel().hidden=false;FC=null;renderList()}
+function review(all){
+  panel().hidden=false;const d=load();let q=d.items.filter(x=>all||!x.k).map(x=>x.id);if(!q.length){renderList();return}
+  for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+  FC={q,done:0,total:q.length,known:0};showCard();
+}
+function showCard(){
+  if(!FC)return;
+  if(!FC.q.length){$('#wbBox').innerHTML=`<header><h3>📒 Ôn xong!<small>${FC.known}/${FC.total} từ đã thuộc</small></h3><button class="wbBtn alt" id="wbX">Đóng</button></header>
+    <div class="wbBody" style="text-align:center"><p style="font-size:18px">Bạn đã ôn hết ${FC.total} thẻ. 🎉</p><button class="wbBtn" id="wbBackL">Xem lại sổ từ</button></div>`;
+    $('#wbX').onclick=close;$('#wbBackL').onclick=()=>{FC=null;renderList()};return}
+  const x=load().items.find(y=>y.id===FC.q[0]);if(!x){FC.q.shift();return showCard()}
+  const m=x.m||{};
+  $('#wbBox').innerHTML=`<header><h3>🃏 Flashcard<small>Thẻ ${FC.done+1} · còn ${FC.q.length} thẻ</small></h3><button class="wbBtn alt" id="wbBackL">← Sổ từ</button><button class="wbBtn alt" id="wbX">Đóng</button></header>
+   <div class="wbBody"><div class="wbCard"><div class="wbInner" id="wbIn">
+     <div class="wbFace"><div class="wbBig">${esc(x.w)}</div>${x.ctx?`<div class="wbCtx" style="max-width:440px">${q(x.ctx,x.w)}</div>`:''}<div class="wbSmall">Nhớ nghĩa rồi chạm để lật thẻ</div></div>
+     <div class="wbFace wbBack"><div class="wbSmall">${esc(x.w)}${m.pos||m.ipa?' · '+esc([m.pos,m.ipa].filter(Boolean).join(' · ')):''}</div><div class="wbMid">${esc(m.vi||'(chưa có nghĩa – cần mạng để tra)')}</div>
+       ${m.en?`<div class="wbSmall">${esc(m.en)}</div>`:''}${m.ex?`<div class="wbCtx">${esc(m.ex)}</div>${m.exVi?`<div class="wbSmall">${esc(m.exVi)}</div>`:''}`:''}</div>
+   </div></div>
+   <div class="wbFcBar"><button class="wbBtn alt" id="wbSay">🔊 Nghe</button><button class="wbBtn alt" id="wbFlip">Lật thẻ</button></div>
+   <div class="wbFcBar" style="margin-top:10px"><button class="wbBtn" id="wbNo" style="background:#d2412f" disabled>Chưa thuộc</button><button class="wbBtn" id="wbYes" style="background:#3e8e5e" disabled>Đã thuộc</button></div>
+   <p class="wbProg">“Chưa thuộc” sẽ đưa thẻ về cuối để ôn lại.</p></div>`;
+  const flip=()=>{$('#wbIn').classList.toggle('flip');$('#wbNo').disabled=$('#wbYes').disabled=false;if($('#wbIn').classList.contains('flip'))speak(x)};
+  $('#wbIn').onclick=flip;$('#wbFlip').onclick=flip;$('#wbSay').onclick=()=>speak(x);
+  $('#wbX').onclick=close;$('#wbBackL').onclick=()=>{FC=null;renderList()};
+  $('#wbNo').onclick=()=>{FC.q.push(FC.q.shift());FC.done++;showCard()};
+  $('#wbYes').onclick=()=>{const d=load(),y=d.items.find(z=>z.id===x.id);if(y){y.k=1;save(d)}FC.q.shift();FC.done++;FC.known++;showCard()};
+  if(!x.m)lookup(x.id);
+}
+
+const api={open,review,close,count:()=>load().items.length,todo:()=>load().items.filter(x=>!x.k).length,
+  items:()=>load().items,onChange:f=>subs.push(f)};
+window.WB=api;
+
+/* nút nổi trên trang bài đọc */
+if(CFG.where==='reading'){
+  const fab=document.createElement('button');fab.id='wbFab';fab.type='button';
+  const upd=()=>{const n=api.count();fab.textContent=n?`📒 Sổ từ · ${n}`:'📒 Sổ từ';};
+  fab.onclick=open;upd();subs.push(upd);
+  const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
+}
+})();
 
 </script>
 <script>
@@ -1703,6 +1916,8 @@ function renderColloc(){
    para  nối thông tin với đoạn A–H    letters:'ABCDEFGH', items: [[n,'statement'],...]       đáp án: 'C'
          pairs:[[2,3]] (tuỳ chọn): hai câu cùng hỏi một ý, hai đáp án đổi chỗ vẫn đúng
    multi chọn N chữ cái (Choose TWO)   nums:[9,10], stem, opts:['...',...]                     đáp án mỗi số: 'A' (không cần đúng thứ tự)
+   gapped điền đoạn văn vào ô trống    letters:'ABCDEFGH', paras:{A:'...',...}, items:[[1,''],...]  đáp án: 'G'
+         Chương bị bỏ ra có gap:n, gl:'G' – tab Đọc hiện đủ bài, tab Practice thay bằng ô trống n (chấm xong thì hiện đoạn đúng).
    Chương có L:'A' sẽ hiện chữ cái đoạn trong bài đọc ở tab Practice.
 */
 const CHOICE={tfng:['TRUE','FALSE','NOT GIVEN'],ynng:['YES','NO','NOT GIVEN']};
@@ -1717,11 +1932,11 @@ const MULTI=Object.fromEntries(QG.filter(g=>g.type==='multi').flatMap(g=>g.nums.
 const PAIR=Object.fromEntries(QG.filter(g=>g.type==='para'&&g.pairs).flatMap(g=>g.pairs.flatMap(pr=>pr.map(n=>[n,pr]))));
 const multiPicked=g=>$$(`input[name=qm${g.nums[0]}]:checked`).map(i=>i.value).sort();
 const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();
-const P={sub:false,showPsg:false,marks:null};
+const P={sub:false,showPsg:QG.some(g=>g.type==='gapped'),marks:null};
 const evList=n=>{const e=ANS[n]&&ANS[n].ev;return e?[].concat(e):[]};
 
 function passageHTML(hl){
-  return CH.map((c,ci)=>`${c.newPara===false?'':'<p>'}${c.L?`<b class="pl">${c.L}</b> `:''}${c.s.map((s,si)=>{const h=esc(s),on=hl&&hl.some(e=>s.includes(e));return `<span class="ps" id="ps-${ci}-${si}">${on?`<mark>${h}</mark>`:h}</span>`}).join(' ')}`).join('');
+  return CH.map((c,ci)=>c.gap&&!(P.marks&&c.gap in P.marks)?`<p class="gapbx"><b>${c.gap}</b></p>`:`${c.newPara===false?'':'<p>'}${c.gap?`<b class="pl">${c.gl}</b> `:''}${c.L?`<b class="pl">${c.L}</b> `:''}${c.s.map((s,si)=>{const h=esc(s),on=hl&&hl.some(e=>s.includes(e));return `<span class="ps" id="ps-${ci}-${si}">${on?`<mark>${h}</mark>`:h}</span>`}).join(' ')}`).join('');
 }
 function groupHTML(g){
   const nums=groupNums(g);
@@ -1736,6 +1951,11 @@ function groupHTML(g){
   if(g.type==='para'){
     const L=g.letters||'ABCDEFGH';
     return head+g.items.map(([n,s])=>`<div class="tf" id="tf${n}"><p><b>${n}</b> ${esc(s)}</p><div class="ch lt">${[...L].map(v=>`<label><input type="radio" name="q${n}" value="${v}"> ${v}</label>`).join('')}</div><div id="r${n}"></div></div>`).join('');
+  }
+  if(g.type==='gapped'){
+    const L=g.letters||'ABCDEFGH';
+    return head+`<div class="gopts">${[...L].map(k=>`<p><b>${k}</b> ${esc(g.paras[k]||'')}</p>`).join('')}</div>`+
+      g.items.map(([n])=>`<div class="tf" id="tf${n}"><p><b>${n}</b> Gap ${n}</p><div class="ch lt">${[...L].map(v=>`<label><input type="radio" name="q${n}" value="${v}"> ${v}</label>`).join('')}</div><div id="r${n}"></div></div>`).join('');
   }
   if(g.type==='multi'){
     const k=g.nums.length,f=g.nums[0];
@@ -1972,6 +2192,9 @@ function merge(raw){let r;try{r=JSON.parse(raw)}catch(e){return}
   if(r.practice&&!Object.keys(PR().marks||{}).length)set('practice',r.practice);
   // bản dịch và câu flashcard: lấy từ mạng nếu máy này chưa có
   if(r.tr&&!Object.keys(TRS).length){Object.assign(TRS,r.tr);try{localStorage.setItem(TRKEY,JSON.stringify(TRS))}catch(e){}}
+  // sổ từ: gộp từ trên mạng với từ trên máy này
+  const wk=window.__WB&&window.__WB.key;
+  if(wk&&r.wb&&Array.isArray(r.wb.items)){try{const b=(JSON.parse(localStorage.getItem(wk))||{}).items||[],m=new Map();[...r.wb.items,...b].forEach(x=>{const o=m.get(x.id);m.set(x.id,o?{...o,...x,m:x.m||o.m,k:x.k||o.k}:x)});localStorage.setItem(wk,JSON.stringify({items:[...m.values()]}))}catch(e){}}
   if(r.fc&&r.fc.sent&&!Object.keys(FCS.sent).length){Object.assign(FCS.sent,r.fc.sent||{});Object.assign(FCS.known,r.fc.known||{});try{localStorage.setItem(FCKEY,JSON.stringify(FCS))}catch(e){}}
 }
 function profile(){
@@ -2027,11 +2250,12 @@ function decorate(){
 /* ---------- đồng bộ + nhận chấm lại ---------- */
 let syncT=null;
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,2000)}
+if(window.WB)WB.onChange(syncSoon);  // thêm / sửa sổ từ thì đồng bộ lên mạng
 async function syncNow(){
   clearTimeout(syncT);const me=ME();
   if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
   const s=stats();
-  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:me.mode},JSON.stringify({first:FIRST(),practice:PR(),me,tr:TRS,fc:{sent:FCS.sent,known:FCS.known}}))}catch(e){}
+  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:me.mode},JSON.stringify({first:FIRST(),practice:PR(),me,tr:TRS,fc:{sent:FCS.sent,known:FCS.known},...(window.WB?{wb:{items:WB.items()}}:{})}))}catch(e){}
 }
 async function pullReview(){
   const me=ME();if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
