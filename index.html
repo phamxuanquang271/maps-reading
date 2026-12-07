@@ -1897,7 +1897,9 @@ document.addEventListener('pointerdown',()=>auInit());
    Dùng các biến của engine: D, P, NUMS, ANS, markOne, snapshot, restore, palette, scoreBar, renderPractice, esc, $, $$.
    ====================================================================== */
 (function(){
-if(!window.__CR||(window.parent!==window&&!window.__VIEW))return;   // nhúng trong trang unit thì trang unit lo phần tài khoản
+// nhúng trong trang unit thì trang unit lo phần tài khoản; nhúng trong trang Bài tập (__HWHOST) thì vẫn tự lo như trang riêng
+const HOSTED=(()=>{try{return window.parent!==window&&!window.parent.__HWHOST}catch(e){return true}})();
+if(!window.__CR||(HOSTED&&!window.__VIEW))return;
 const X=window.__CR.pfx,K=k=>'cr:'+X+':'+k,FBON=!!window.__FB;
 const get=k=>{try{return JSON.parse(localStorage.getItem(K(k)))}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
