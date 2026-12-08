@@ -1412,9 +1412,9 @@ function fromReading(w){
 function add(p){
   const d=load(),id=norm(p.w);if(!id)return;
   const old=d.items.find(x=>x.id===id);
-  if(old){toast(`“${p.w}” đã có trong sổ từ`);return}
-  const it={id,w:p.w,ctx:p.ctx||'',src:p.src||'',at:Date.now(),k:0,m:fromReading(p.w)};
-  d.items.push(it);save(d);if(window.SFX)SFX.play('pop');toast(`Đã thêm “${p.w}” vào sổ từ (${d.items.length} từ)`);
+  if(old){if(!p.quiet)toast(`“${p.w}” đã có trong sổ từ`);return}
+  const it={id,w:p.w,ctx:p.ctx||'',src:p.src||'',at:Date.now(),k:0,m:p.m||fromReading(p.w)};
+  d.items.push(it);save(d);if(!p.quiet){if(window.SFX)SFX.play('pop');toast(`Đã thêm “${p.w}” vào sổ từ (${d.items.length} từ)`)}
   if(!it.m)lookup(id);
 }
 const aiKey=()=>{try{return window.__AIK?atob(window.__AIK).split('').reverse().join(''):''}catch(e){return ''}};
@@ -1438,6 +1438,8 @@ function fillMissing(){load().items.filter(x=>!x.m).slice(0,8).forEach(x=>lookup
 /* ---------- phát âm ---------- */
 function speak(it){
   const key=(it.m&&it.m.say)||it.w;
+  if(it.m&&it.m.vid&&!window.__VSAY&&window.VG&&VG.loadSay){VG.loadSay().then(()=>{if(window.__VSAY)speak(it)});return}
+  const vs=it.m&&it.m.vid&&window.__VSAY&&window.__VSAY[it.m.vid];if(vs){try{speechSynthesis.cancel();new Audio(vs).play().catch(()=>{})}catch(e){}return}  // phát âm của bộ từ vựng trước unit
   if(typeof window.say==='function'&&window.__SAY&&window.__SAY[key]){try{window.say(key);return}catch(e){}}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.w);u.lang='en-GB';u.rate=.9;
     const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
@@ -1505,7 +1507,7 @@ function showCard(){
   if(!x.m)lookup(x.id);
 }
 
-const api={open,review,close,count:()=>load().items.length,todo:()=>load().items.filter(x=>!x.k).length,
+const api={open,review,close,add,has:w=>!!load().items.find(x=>x.id===norm(w)),count:()=>load().items.length,todo:()=>load().items.filter(x=>!x.k).length,
   items:()=>load().items,onChange:f=>subs.push(f)};
 window.WB=api;
 
@@ -2159,35 +2161,41 @@ tools.insertAdjacentHTML('afterbegin',`<button class="cr-chip" id="crChip"></but
 document.body.insertAdjacentHTML('beforeend',`<div class="cr-modal" id="crModal" hidden><div class="cr-box"></div></div>`);
 const modal=(h,wide)=>{const m=$('#crModal'),b=m.querySelector('.cr-box');b.classList.toggle('wide',!!wide);b.innerHTML=h;m.hidden=false;return m};
 const close=()=>{$('#crModal').hidden=true};
-function chip(){const me=ME(),s=stats();$('#crChip').innerHTML=me?`👤 ${esc(me.name)} · <b>${s.score}</b>/${MAXQ} điểm`:'✍️ Ghi tên để làm bài'}
-$('#crChip').onclick=()=>ME()?profile():welcome(true);
+const ACCT=()=>{const me=ME();return me&&me.mode==='acct'?me:null};
+function chip(){const me=ACCT(),s=stats();$('#crChip').innerHTML=me?`👤 ${esc(me.name)} · <b>${s.score}</b>/${MAXQ} điểm`:'🔑 Đăng nhập để làm bài'}
+$('#crChip').onclick=()=>ACCT()?profile():welcome(true);
 $('#crRank').onclick=rank;
 
 function loginErr(e){const c=(e&&e.code)||'';
-  if(c.includes('popup-closed')||c.includes('cancelled'))return 'Cửa sổ đăng nhập Google đã bị đóng trước khi xong. Thử lại, hoặc bấm “Chỉ dùng tên trên máy này”.';
-  if(c.includes('popup-blocked'))return 'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.';
-  if(c.includes('unauthorized-domain'))return 'Trang này chưa được phép đăng nhập. Báo thầy/cô nhé.';
-  if(c.includes('operation-not-allowed'))return 'Cách đăng nhập này đang tắt. Hãy dùng cách còn lại.';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email'))return 'Sai tên đăng nhập hoặc mật khẩu.';
+  if(c.includes('too-many-requests'))return 'Nhập sai nhiều lần quá. Đợi vài phút rồi thử lại nhé.';
+  if(c.includes('user-disabled'))return 'Tài khoản này đang bị khoá. Báo thầy/cô nhé.';
   return 'Chưa kết nối được (kiểm tra mạng) rồi thử lại.'}
+/* đăng nhập bằng tài khoản thầy/cô cấp (giống trang Góc học) */
 function welcome(force){
   if(window.__VIEW)return;
-  if(!force&&ME())return;
-  modal(`<h3>Chào bạn! 👋</h3><p>Ghi tên của bạn để bắt đầu làm bài. Điểm sẽ được lưu và xếp hạng cùng cả lớp.</p>
-    <label>Họ và tên<input type="text" id="crName" maxlength="40" placeholder="VD: Nguyễn Minh Anh" autocomplete="name"></label>
-    <div class="cr-err" id="crErr"></div>
-    ${FBON?`<button class="cr-btn" id="crG">Đăng nhập Google <span style="font-weight:500;opacity:.85">(giữ bài trên mọi máy)</span></button><button class="cr-btn alt" id="crA">Chỉ dùng tên trên máy này</button>`:`<button class="cr-btn" id="crL">Lưu tên</button>`}`);
-  const val=()=>{const n=$('#crName').value.trim().replace(/\s+/g,' ');if(n.length<2){$('#crErr').textContent='Hãy nhập họ tên của bạn.';return null}return {name:n}};
-  $('#crName').focus();$('#crName').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();($('#crA')||$('#crL')).click()}});
-  if($('#crL'))$('#crL').onclick=()=>{const v=val();if(!v)return;set('me',{...v,mode:'local'});close();chip()};
-  if($('#crG'))$('#crG').onclick=async()=>{const v=val();if(!v)return;$('#crErr').textContent='Đang mở cửa sổ đăng nhập…';
-    try{const u=await FB.google();await afterLogin({...v,mode:'google',uid:u.uid})}catch(e){$('#crErr').textContent=loginErr(e)}};
-  if($('#crA'))$('#crA').onclick=async()=>{const v=val();if(!v)return;$('#crErr').textContent='Đang lưu…';
-    try{await fbReady();const u=await FB.anon();await afterLogin({...v,mode:'anon',uid:u.uid})}catch(e){$('#crErr').textContent=loginErr(e)}};
+  if(!force&&ACCT())return;
+  const old=ME()&&!ACCT();
+  modal(`<h3>Đăng nhập 👋</h3><p>Dùng tài khoản thầy/cô đã gửi cho bạn (giống trang Góc học). Bài làm và điểm được lưu vào tài khoản này.${old?' Bài bạn đã làm trên máy này sẽ được chuyển vào tài khoản.':''}</p>
+    <label>Tên đăng nhập<input type="text" id="crUs" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="VD: minhanh"></label>
+    <label>Mật khẩu<input type="password" id="crPw" maxlength="40" autocomplete="current-password"></label>
+    <div class="cr-err" id="crErr"></div><button class="cr-btn" id="crGo">Đăng nhập</button>
+    <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Quên mật khẩu? Hỏi thầy/cô nhé.</p>`);
+  const go=async()=>{const us=$('#crUs').value.trim().toLowerCase(),pw=$('#crPw').value;
+    if(!us||!pw){$('#crErr').textContent='Nhập đủ tên đăng nhập và mật khẩu.';return}
+    if(!/^[a-z0-9._-]{3,20}$/.test(us)){$('#crErr').textContent='Tên đăng nhập chưa đúng.';return}
+    $('#crErr').textContent='Đang đăng nhập…';$('#crGo').disabled=true;
+    try{await fbReady();const u=await FB.pw(us,pw);let p=null;try{p=await FB.who(u.uid)}catch(e){}
+      if(!p||!p.name){await FB.out().catch(()=>{});$('#crErr').textContent='Tài khoản chưa được xếp lớp. Báo thầy/cô nhé.';return}
+      await afterLogin({name:p.name,mode:'acct',uid:u.uid})}
+    catch(e){$('#crErr').textContent=loginErr(e)}finally{const b=$('#crGo');if(b)b.disabled=false}};
+  $('#crGo').onclick=go;['crUs','crPw'].forEach(i=>$('#'+i).addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}));
+  $('#crUs').focus();
 }
 function fbReady(){return window.FB?Promise.resolve():new Promise((res,rej)=>{addEventListener('fb-ready',res,{once:true});setTimeout(()=>rej(new Error('timeout')),15000)})}
 async function afterLogin(me){
   try{const raw=await FB.pull(me.uid);if(raw)merge(raw)}catch(e){}
-  set('me',me);close();chip();await pullReview();syncNow();loadPractice(true);
+  set('me',me);try{localStorage.setItem('hw:me',JSON.stringify({name:me.name,mode:'google',uid:me.uid}))}catch(e){}close();chip();await pullReview();syncNow();loadPractice(true);
 }
 function merge(raw){let r;try{r=JSON.parse(raw)}catch(e){return}
   if(r.first)set('first',{...r.first,...FIRST()});
@@ -2201,18 +2209,13 @@ function merge(raw){let r;try{r=JSON.parse(raw)}catch(e){return}
 }
 function profile(){
   const me=ME(),s=stats();
-  modal(`<h3>${esc(me.name)}</h3><p style="color:var(--muted);font-size:14px">${me.mode==='google'?'Đăng nhập Google: bài làm được lưu trên mọi máy.':'Bài làm lưu trên máy này.'}</p>
+  modal(`<h3>${esc(me.name)}</h3><p style="color:var(--muted);font-size:14px">Đăng nhập bằng tài khoản thầy/cô cấp: bài làm được lưu vào tài khoản, mở trên máy nào cũng có.</p>
     <div class="cr-stat"><div><b>${s.score}</b><span>điểm</span></div><div><b>${s.answered}/${MAXQ}</b><span>câu đã làm</span></div></div>
-    <label>Họ và tên<input type="text" id="crName" maxlength="40" value="${esc(me.name)}"></label><div class="cr-err" id="crErr"></div>
-    <button class="cr-btn" id="crSave">Lưu</button>
-    ${me.mode==='google'&&FBON&&!(window.FB&&FB.user)?`<button class="cr-btn alt" id="crRe">Đăng nhập Google lại</button>`:''}
-    <button class="cr-btn alt" id="crOut">${me.mode==='google'?'Đăng xuất':'Đổi người dùng'}</button><button class="cr-lnk" id="crClose">Đóng</button>`);
+    <button class="cr-btn alt" id="crOut">Đăng xuất</button><button class="cr-lnk" id="crClose">Đóng</button>`);
   $('#crClose').onclick=close;
-  $('#crSave').onclick=()=>{const n=$('#crName').value.trim().replace(/\s+/g,' ');if(n.length<2){$('#crErr').textContent='Hãy nhập họ tên của bạn.';return}set('me',{...ME(),name:n});close();chip();syncNow()};
-  if($('#crRe'))$('#crRe').onclick=async()=>{try{const u=await FB.google();await afterLogin({...ME(),uid:u.uid,mode:'google'})}catch(e){$('#crErr').textContent=loginErr(e)}};
   $('#crOut').onclick=async()=>{
-    if(!confirm(me.mode==='google'?'Đăng xuất? Bài làm đã lưu trên mạng, lần sau đăng nhập lại sẽ có.':'Đổi người dùng sẽ XOÁ bài làm của bạn trên máy này. Tiếp tục?'))return;
-    if(me.mode==='google')await syncNow();try{if(window.FB)await FB.out()}catch(e){}
+    if(!confirm('Đăng xuất? Bài làm đã lưu vào tài khoản, lần sau đăng nhập lại sẽ có.'))return;
+    await syncNow();try{if(window.FB)await FB.out()}catch(e){}try{localStorage.removeItem('hw:me')}catch(e){}
     Object.keys(localStorage).filter(k=>k.startsWith('cr:'+X+':')||k===TRKEY||k===FCKEY).forEach(k=>localStorage.removeItem(k));location.reload()};
 }
 
@@ -2255,9 +2258,9 @@ function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,2000)}
 if(window.WB)WB.onChange(syncSoon);  // thêm / sửa sổ từ thì đồng bộ lên mạng
 async function syncNow(){
   clearTimeout(syncT);const me=ME();
-  if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
+  if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid||me.mode!=='acct')return;
   const s=stats();
-  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:me.mode},JSON.stringify({first:FIRST(),practice:PR(),me,tr:TRS,fc:{sent:FCS.sent,known:FCS.known},...(window.WB?{wb:{items:WB.items()}}:{})}))}catch(e){}
+  try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:'google'},JSON.stringify({first:FIRST(),practice:PR(),me,tr:TRS,fc:{sent:FCS.sent,known:FCS.known},...(window.WB?{wb:{items:WB.items()}}:{})}))}catch(e){}
 }
 async function pullReview(){
   const me=ME();if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return;
@@ -2268,11 +2271,16 @@ async function pullReview(){
   const before=JSON.stringify(REV());set('review',{ov:r.ov||{},notes:r.notes||{}});
   if(before!==JSON.stringify(REV())){chip();syncSoon();decorate()}
 }
-/* vào từ trang Bài tập về nhà (cùng tên miền, đã đăng nhập): dùng luôn tên + tài khoản đó, không hỏi lại */
-function hwAdopt(){if(ME()||window.__VIEW||!window.FB||!FB.user)return false;
-  let h;try{h=JSON.parse(localStorage.getItem('hw:me'))}catch(e){}
-  if(!h||h.uid!==FB.user.uid||!h.name)return false;afterLogin({name:h.name,mode:h.mode==='google'?'google':'anon',uid:h.uid});return true}
-addEventListener('fb-auth',()=>{if(hwAdopt())return;chip();syncSoon();pullReview()});
+/* đã đăng nhập ở Góc học bằng tài khoản thầy/cô cấp: dùng luôn. Phiên Google / ẩn danh cũ: đăng xuất, hỏi đăng nhập bằng tài khoản. */
+async function hwAdopt(){if(window.__VIEW||!window.FB)return false;const me=ME(),u=FB.user;
+  if(u&&!FB.isPw(u)){try{await FB.out()}catch(e){}return true}
+  if(!u)return false;
+  if(me&&me.mode==='acct'&&me.uid===u.uid)return false;
+  if(me&&me.mode==='acct'&&me.uid!==u.uid)Object.keys(localStorage).filter(k=>k.startsWith('cr:'+X+':')||k===TRKEY||k===FCKEY).forEach(k=>localStorage.removeItem(k));
+  let h=null;try{h=JSON.parse(localStorage.getItem('hw:me'))}catch(e){}
+  let name=h&&h.uid===u.uid&&h.name;if(!name){try{const p=await FB.who(u.uid);name=p&&p.name}catch(e){}}
+  if(!name)return false;await afterLogin({name,mode:'acct',uid:u.uid});return true}
+addEventListener('fb-auth',async()=>{if(await hwAdopt())return;chip();syncSoon();pullReview();if(window.FB&&!FB.user)welcome(false)});
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow();else pullReview()});
 
 /* ---------- bảng xếp hạng ---------- */
@@ -2303,8 +2311,9 @@ if (window.__FB && window.__CR) {
     const auth = A.getAuth(app), db = F.getFirestore(app), X = window.__CR.pfx;
     const FB = {
       user: null,
-      async google() { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return (await A.signInWithPopup(auth, p)).user; },
-      async anon() { return auth.currentUser && auth.currentUser.isAnonymous ? auth.currentUser : (await A.signInAnonymously(auth)).user; },
+      async pw(us, p) { return (await A.signInWithEmailAndPassword(auth, us + '@' + (window.__FB.authDomain || 'hs.local'), p)).user; },
+      async who(uid) { const s = await F.getDoc(F.doc(db, 'hw_board', uid)); return s.exists() ? s.data() : null; },
+      isPw(u) { return !!u && !u.isAnonymous && (!u.providerData || !u.providerData.length || u.providerData.some(x => x.providerId === 'password')); },
       async out() { await A.signOut(auth); },
       async push(uid, summary, data) {
         await Promise.all([
