@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261211181029';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261211230003';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -2444,6 +2444,7 @@ if(window.WB)WB.onChange(syncSoon);  // thêm / sửa sổ từ thì đồng b�
 async function syncNow(){
   clearTimeout(syncT);const me=ME();
   if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid||me.mode!=='acct')return;
+  try{const r=await FB.pull(me.uid);if(r)merge(r)}catch(e){return}  // gộp bài làm ở máy khác trước khi ghi, tránh ghi đè mất
   const s=stats();
   try{await FB.push(me.uid,{name:me.name,cls:'',score:s.score,answered:Math.min(400,s.answered),done:s.answered>=MAXQ?1:0,mode:'google'},JSON.stringify({first:FIRST(),practice:PR(),me,tr:TRS,fc:{sent:FCS.sent,known:FCS.known},...(window.WB?{wb:{items:WB.items()}}:{})}))}catch(e){}
 }
