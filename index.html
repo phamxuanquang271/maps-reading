@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261211231717';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261212004921';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -2389,17 +2389,19 @@ async function afterLogin(me){
 function merge(raw){let r;try{r=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return false}r=r||{};
   const b=BASE(),J=JSON.stringify,mineCh=(k,v)=>hsh(J(v))!==b[k],theirCh=(k,v)=>hsh(J(v))!==b[k];
   if(r.first)set('first',{...r.first,...FIRST()});   // điểm lần đầu: luôn gộp
-  let prCh=false;
-  if(r.practice){const l=PR();if(J(l)!==J(r.practice)&&(!mineCh('practice',l)||(!Object.keys(l.marks||{}).length&&!b.practice))){set('practice',r.practice);prCh=true}}
-  if(r.tr&&J(r.tr)!==J(TRS)){const nv=!mineCh('tr',TRS)?r.tr:theirCh('tr',r.tr)?{...r.tr,...TRS}:null;
+  let prCh=false,bc=0;const took=(k,v)=>{b[k]=hsh(J(v));bc=1};   // lấy bản trên mạng → ghi nhớ luôn làm mốc (giao dịch phải chạy lại cũng không lẫn)
+  if(r.practice){const l=PR();if(J(l)!==J(r.practice)&&(!mineCh('practice',l)||(!Object.keys(l.marks||{}).length&&!b.practice))){set('practice',r.practice);took('practice',r.practice);prCh=true}}
+  if(r.tr&&J(r.tr)!==J(TRS)){const tk=!mineCh('tr',TRS),nv=tk?r.tr:theirCh('tr',r.tr)?{...r.tr,...TRS}:null;if(tk)took('tr',r.tr);
     if(nv){const c={...nv};Object.keys(TRS).forEach(k=>delete TRS[k]);Object.assign(TRS,c);try{localStorage.setItem(TRKEY,J(TRS))}catch(e){}}}
   const fl={sent:FCS.sent,known:FCS.known};
   if(r.fc&&J(r.fc)!==J(fl)){const take=!mineCh('fc',fl),both=theirCh('fc',r.fc);
+    if(take)took('fc',{sent:r.fc.sent||{},known:r.fc.known||{}});
     if(take||both){const S=take?{...(r.fc.sent||{})}:{...(r.fc.sent||{}),...FCS.sent},Kn=take?{...(r.fc.known||{})}:{...(r.fc.known||{}),...FCS.known};
       Object.keys(FCS.sent).forEach(k=>delete FCS.sent[k]);Object.assign(FCS.sent,S);Object.keys(FCS.known).forEach(k=>delete FCS.known[k]);Object.assign(FCS.known,Kn);try{localStorage.setItem(FCKEY,J(FCS))}catch(e){}}}
   // sổ từ: gộp từ trên mạng với từ trên máy này
   const wk=window.__WB&&window.__WB.key;
   if(wk&&r.wb&&Array.isArray(r.wb.items)){try{const b2=(JSON.parse(localStorage.getItem(wk))||{}).items||[],m=new Map();[...r.wb.items,...b2].forEach(x=>{const o=m.get(x.id);m.set(x.id,o?{...o,...x,m:x.m||o.m,k:x.k||o.k}:x)});localStorage.setItem(wk,JSON.stringify({items:[...m.values()]}))}catch(e){}}
+  if(bc)try{localStorage.setItem(BK,J(b))}catch(e){}
   return prCh;
 }
 /* nạp lại bản dịch / flashcard trong bộ nhớ từ máy (sau khi cất hoặc lấy lại bài theo tài khoản) */
@@ -2459,12 +2461,13 @@ const BK='sync:cr:'+X;   // dấu vân tay từng phần ở lần đồng bộ 
 const hsh=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+x.length};
 const BASE=()=>{try{return JSON.parse(localStorage.getItem(BK))||{}}catch(e){return {}}};
 const mineK=k=>k.startsWith('cr:'+X+':')||k===TRKEY||k===FCKEY||k===BK;
+const WBK=window.__WB&&window.__WB.key;
 const SK=uid=>'stash:cr:'+X+':'+uid;
-function stash(uid){const o={};Object.keys(localStorage).filter(k=>mineK(k)&&!k.endsWith(':review')).forEach(k=>o[k]=localStorage.getItem(k));
+function stash(uid){const o={};Object.keys(localStorage).filter(k=>mineK(k)||k===WBK).forEach(k=>o[k]=localStorage.getItem(k));
   try{localStorage.setItem(SK(uid),JSON.stringify(o))}catch(e){return false}
   Object.keys(o).forEach(k=>localStorage.removeItem(k));return true}
 function unstash(uid){let o=null;try{o=JSON.parse(localStorage.getItem(SK(uid)))}catch(e){}if(!o)return false;
-  Object.entries(o).forEach(([k,v])=>{if(k===BK||k===K('me'))return;if(localStorage.getItem(k)==null)try{localStorage.setItem(k,v)}catch(e){}});
+  Object.entries(o).forEach(([k,v])=>{if(k===K('me'))return;if(localStorage.getItem(k)==null)try{localStorage.setItem(k,v)}catch(e){}});
   try{localStorage.removeItem(SK(uid))}catch(e){}return true}
 const SYNC={ok:null};let syncT=null,retryT=null,CHAIN=Promise.resolve(),RESETTING=false;
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,2000)}
@@ -2496,6 +2499,7 @@ addEventListener('online',()=>syncNow());
 async function pullReview(){
   const me=ME();if(!FBON||!window.FB||!FB.user||!me||!me.uid||FB.user.uid!==me.uid)return false;
   let r;try{r=await FB.review(me.uid)}catch(e){return false}r=r||{};
+  if(r.resetAt&&get('resetSeen')==null&&!localStorage.getItem(BK)&&!Object.keys(PR().marks||{}).length&&!Object.keys(FIRST()).length)set('resetSeen',r.resetAt);   // máy mới, chưa có bài: chỉ ghi nhớ mốc
   if(r.resetAt&&r.resetAt>(get('resetSeen')||0)){
     if(RESETTING)return true;RESETTING=true;
     ['first','practice'].forEach(k=>localStorage.removeItem(K(k)));[TRKEY,FCKEY,BK].forEach(k=>localStorage.removeItem(k));set('resetSeen',r.resetAt);set('review',{ov:{},notes:r.notes||{}});
